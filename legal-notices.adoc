@@ -51,3 +51,7 @@ link:https://www.netapp.com/company/legal/privacy-policy/["https://www.netapp.co
 == Código aberto
 
 Os arquivos de notificação fornecem informações sobre direitos autorais e licenças de terceiro usados no software NetApp.
+
+* https://library.netapp.com/ecm/ecm_get_file/ECMLP3392268["Aviso para o ONTAP 9.19.1P91"^]
+* https://library.netapp.com/ecm/ecm_get_file/ecmlp3392264["Aviso para o NetApp Data Director 26.10"^]
+
