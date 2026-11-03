@@ -1,0 +1,16 @@
+---
+section: get-started
+title: Comece agora
+entries:
+- title: Saiba mais sobre o seu sistema Novus
+  entries:
+  - title: Saiba mais sobre o Novus
+    url: "/get-started/learn-novus.html"
+  - title: Arquitetura
+    url: "/get-started/novus-architecture.html"
+  - title: Ambiente e processamento
+    url: "/get-started/novus-environment-processing.html"
+- title: Requisitos da Novus
+  url: "/get-started/requirements.html"
+- title: Exemplo de implantação do Novus
+  url: "/get-started/deployment-example.html"

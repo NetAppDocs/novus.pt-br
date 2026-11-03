@@ -1,0 +1,25 @@
+---
+sidebar: sidebar 
+permalink: release-notes/whats-new-current.html 
+keywords: 'novus release notes, novus what"s new' 
+summary: Conheça as novas funcionalidades incluídas no NetApp Novus. 
+---
+= O que há de novo na versão inicial do sistema de storage Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Conheça as novas funcionalidades incluídas no NetApp Novus.
+
+
+
+[[novus-initial-release]]
+== Lançamento inicial do Novus
+
+O NetApp Novus combina a escalabilidade do NFS paralelo (pNFS) com os recursos comprovados de gerenciamento de dados do ONTAP, oferecendo uma solução de storage de alto desempenho para IA e outras cargas de trabalho com uso intensivo de dados. Ele foi projetado para oferecer throughput de ponta e baixa latência para atender aos requisitos de clientes com computação em exaescala e fábricas de IA em escala de gigawatts. Consulte as páginas a seguir para saber mais sobre sua arquitetura e seus requisitos de implantação.
+
+* link:../get-started/learn-novus.html["Saiba mais sobre o Novus"]
+* link:../get-started/requirements.html["Requisitos da Novus"]
+

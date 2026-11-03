@@ -1,0 +1,37 @@
+---
+indexpage:
+  title: Documentação do Novus
+  summary: O NetApp Novus é uma solução de storage definida por software, projetada
+    para atender às necessidades específicas de clientes com computação em exascale
+    e fábricas de IA em escala de gigawatts. Ele usa uma arquitetura baseada em NFS
+    paralelo (pNFS) com servidores de dados ONTAP. O Novus foi projetado principalmente
+    para ambientes de nuvem e de hiperescala; ele reduz a latência e os gargalos,
+    mantendo as GPUs ocupadas, o que melhora drasticamente o desempenho e a escalabilidade.
+  keywords: novus, netapp novus, ontap data server, nfs, parallel nfs, pnfs, mds
+  lead: O NetApp Novus é uma solução de storage definida por software, projetada para
+    atender às necessidades específicas de clientes com computação em exascale e fábricas
+    de IA em escala de gigawatts. Ele usa uma arquitetura baseada em NFS paralelo
+    (pNFS) com servidores de dados ONTAP. O Novus foi projetado principalmente para
+    ambientes de nuvem e de hiperescala; ele reduz a latência e os gargalos, mantendo
+    as GPUs ocupadas, o que melhora drasticamente o desempenho e a escalabilidade.
+  tiles:
+  - title: Comece agora
+    links:
+    - title: Saiba mais sobre o Novus
+      url: "/get-started/learn-novus.html"
+    - title: A Novus Architecture
+      url: "/get-started/novus-architecture.html"
+    - title: Requisitos
+      url: "/get-started/requirements.html"
+  - title: Use o Novus Data Director
+    links:
+    - title: Saiba mais sobre como usar o NDD
+      url: "/use-ndd/learn-use-ndd.html"
+    - title: Avalie a integridade do NDD
+      url: "/use-ndd/task-check-health.html"
+  - title: Obtenha mais informações
+    links:
+    - title: Perguntas frequentes sobre os sistemas Novus
+      url: "/faq-novus.html"
+    - title: Recursos adicionais
+      url: "/learn-more/additional-resources.html"

@@ -1,0 +1,47 @@
+---
+sidebar: sidebar 
+permalink: use-ndd/task-check-health.html 
+keywords: get started, cli, novus data director, ndd, health check, mds-admin 
+summary: Você pode começar a usar o Novus realizando uma verificação de integridade do NDD para garantir que sua implantação esteja funcionando corretamente. 
+---
+= Verifique a integridade do Novus Data Director
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Você pode começar a usar o Novus realizando uma verificação de integridade do NDD para garantir que sua implantação esteja funcionando corretamente.
+
+.Sobre esta tarefa
+Esta tarefa orienta você na verificação da integridade da sua implementação do Novus Data Director (NDD) para garantir que todos os componentes estejam funcionando corretamente.
+
+.Antes de começar
+Você deve ter acesso à interface de linha de comando do NDD, incluindo as permissões necessárias para executar o comando  `mds-admin`. Consulte também link:../use-ndd/learn-use-ndd.html["Aprenda a usar o NDD"].
+
+.Passos
+. Verifique a integridade geral:
++
+`mds-admin status`
+
+. Confirme se todos os nós MDS estão acessíveis:
++
+`mds-admin cluster status`
+
+. Liste os servidores de dados ONTAP:
++
+`mds-admin ds list`
+
+. Exibir a capacidade dos servidores de dados:
++
+`mds-admin ds capacity show`
+
+. Execute uma verificação de integridade:
++
+`timeout 60 mds-admin doctor`
+
+. Localize onde os dados de um arquivo estão armazenados:
++
+`mds-admin file locate <path>`
+
+

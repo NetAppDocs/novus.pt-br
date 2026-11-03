@@ -1,0 +1,67 @@
+---
+sidebar: sidebar 
+permalink: get-started/requirements.html 
+keywords: novus requirements, novus hardware, novus software, novus data director, ontap data server, ndd 
+summary: Você deve estar ciente dos requisitos do Novus que geralmente se enquadram em três categorias. 
+---
+= Requisitos da Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Você deve estar ciente dos requisitos do Novus que geralmente se enquadram em três categorias.
+
+
+TIP: Consulte também os requisitos e as restrições do produto no NetApp Hardware Universe e na Ferramenta de Matriz de Interoperabilidade para obter mais informações.
+
+
+
+[[ontap-data-server]]
+== Servidor de dados ONTAP
+
+Existem diversos requisitos e restrições para os servidores de dados ONTAP usados com o Novus. Para a versão inicial do produto, trata-se de uma plataforma AFF baseada em ONTAP com melhorias de hardware específicas do Novus e um perfil limitado de software e configuração. O design compatível é intencionalmente limitado no lançamento, com os principais requisitos e limitações explicitamente identificados.
+
+AFF A90 para NetApp Novus:: Este é um sistema AFF A90 configurado especificamente para Novus e usado como o _servidor de dados ONTAP_ em uma implementação do Novus. Cada AFF A90 para NetApp Novus é um par de HA do ONTAP de dois nós, sem switch, com NVRAM dupla e rede de host 400GbE.
+Detalhes ONTAP:: Os servidores de dados Novus ONTAP executam uma versão personalizada do ONTAP 9.19.1.
+Licenciamento:: Novus utiliza o ONTAP One. Não é necessário nenhum licenciamento adicional.
+NVRAM e hardware básico:: O servidor de dados ONTAP requer duas placas NVRAM em vez da configuração padrão com uma única placa. O sistema deve usar o AFF para a montagem de hardware Novus, incluindo uma configuração de fábrica que identifica a variante do servidor de dados ONTAP com NVRAM dupla.
+Hardware de rede:: O servidor de dados ONTAP requer placas de rede CX-7 compatíveis com conectividade front-end de 400G, HA back-to-back de 400G e cluster back-to-back de 100G.
+Tamanho do cluster e HA:: A implantação de servidor de dados do ONTAP compatível é um único par de HA, implementado como um cluster sem switch de dois nós.
+Requisito de SVM:: O suporte é limitado a uma SVM de dados por cluster.
+Protocolos:: O caminho de dados do ONTAP suporta apenas NFSv3. Outros protocolos (NFSv4, SMB, S3, protocolos SAN) não são suportados no caminho de dados do ONTAP na versão inicial.
+
+
+
+
+[[novus-data-director]]
+== O Novus Data Director
+
+O Novus Data Director (NDD) é uma implementação do servidor de metadados (MDS), conforme definido na arquitetura Parallel NFS (pNFS). Trata-se de um pacote definido por software executado em um servidor devidamente configurado.
+
+
+NOTE: Para uma implantação com suporte, são necessários no mínimo três Novus Data Directors. Cada um deve estar em um domínio de falha separado para garantir alta disponibilidade e tolerância de falhas. Entre em contato com sua equipe de contas da NetApp para determinar a quantidade certa de AFF A90 para sistemas Novus e servidores NDD para seu ambiente e sua carga de trabalho.
+
+Resumo da plataforma de host:: Um servidor fornecido pelo cliente ou por um parceiro que atenda aos requisitos de configuração de hardware e firmware do NetApp Novus. Os hosts precisam executar o RHEL 9 com unidades NVMe em RAID1 (2 unidades) ou RAID10 (de 4 a 12 unidades).
+Linux e NFS:: Red Hat Linux 9.8 com NFSv4 (v4.2); o pNFS deve estar habilitado e configurado corretamente.
+Implantação mínima do cluster:: Três Novus Data Directors em três domínios de falha separados, suportando pelo menos um par de HA do ONTAP. Cada tenant tem seu próprio cluster de banco de dados com três cópias dos dados, uma em cada host.
+Rede:: Cada locatário está isolado em sua própria VLAN e VRF.
+
+
+
+
+[[novus-clients]]
+== Clientes da Novus
+
+O layout flexível de arquivos NFS é suportado usando clientes NFS padrão disponíveis no Ubuntu 24.04 e posterior, bem como no Red Hat Linux 9.8 e posterior. Para um layout flexível de arquivos com striping, somente o cliente NFS no Ubuntu 26.04 é compatível.
+
+
+
+[[related-information]]
+== Informações relacionadas
+
+* link:../faq-novus.html["Perguntas frequentes sobre sistemas de storage Novus"]
+* https://hwu.netapp.com/["NetApp Hardware Universe"^]
+* https://imt.netapp.com/["Ferramenta de Matriz de Interoperabilidade"^]
+

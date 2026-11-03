@@ -1,0 +1,8 @@
+---
+section: use-ndd
+title: Use o Novus Data Director
+entries:
+- title: Saiba mais sobre o Novus Data Director
+  url: "/use-ndd/learn-use-ndd.html"
+- title: Verifique a integridade de uma instância NDD
+  url: "/use-ndd/task-check-health.html"
