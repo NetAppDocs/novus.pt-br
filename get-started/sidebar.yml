@@ -12,5 +12,7 @@ entries:
     url: "/get-started/novus-environment-processing.html"
 - title: Requisitos da Novus
   url: "/get-started/requirements.html"
+- title: Novus multilocação
+  url: "/get-started/novus-multitenancy.html"
 - title: Exemplo de implantação do Novus
   url: "/get-started/deployment-example.html"

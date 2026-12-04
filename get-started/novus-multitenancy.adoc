@@ -1,0 +1,92 @@
+---
+sidebar: sidebar 
+permalink: get-started/novus-multitenancy.html 
+keywords: novus tenant, novus multitenancy, multitenancy 
+summary: Um locatário é um cliente, organização ou equipe interna distinta, autorizada a usar o Novus. Você pode configurar uma implantação do Novus para suportar um único locatário ou vários locatários. A multilocação é útil para provedores de nuvem e grandes clientes que precisam hospedar com eficiência diferentes grupos em um único ambiente físico. Todos os locatários são isolados em vários níveis, proporcionando forte segurança e separação de recursos. 
+---
+= Saiba mais sobre a multilocação do sistema de storage Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Um locatário é um cliente, organização ou equipe interna distinta, autorizada a usar o Novus. Você pode configurar uma implantação do Novus para suportar um único locatário ou vários locatários. A multilocação é útil para provedores de nuvem e grandes clientes que precisam hospedar com eficiência diferentes grupos em um único ambiente físico. Todos os locatários são isolados em vários níveis, proporcionando forte segurança e separação de recursos.
+
+
+
+[[tenant-deployment-models]]
+== Modelos de implantação de locatários
+
+Existem dois modelos principais de implantação de tenants disponíveis, dependendo das necessidades do seu negócio. Esses modelos podem ser avaliados considerando quais recursos são dedicados ou compartilhados, como os limites dos tenants são aplicados, como a capacidade é alocada e monitorada e quais falhas podem afetar outros tenants. Uma distinção fundamental da multilocação é que os tenants compartilham hosts físicos sem compartilhar serviços de metadados nem os armazenamentos distribuídos de metadados.
+
+
+NOTE: Cada locatário é identificado por um identificador único. O ID do locatário é usado para impor isolamento e gerenciar recursos em uma implantação do Novus.
+
+
+
+[[single-tenant-deployments]]
+=== Implantações de tenant único
+
+Com o modelo de locatário único, o locatário usa um armazenamento de metadados distribuído e um conjunto de serviços de metadados (MDS). Esta é a maneira mais simples de implantar o Novus. O MDS gerencia as operações de metadados, e o armazenamento de metadados mantém o catálogo de metadados do locatário. Cada serviço e todo o catálogo atendem a um único locatário, portanto não há pilhas de locatários isoladas para implantar, dimensionar ou balancear entre si. Esta linha de base descreve como configurar o MDS e o armazenamento de metadados.
+
+A configuração mínima necessária tem três hosts, três nós de dados e três serviços MDS, com três domínios físicos de falha. Cada domínio executa um nó de dados do armazenamento de metadados e um serviço MDS. O armazenamento de metadados mantém três cópias de cada fragmento em um único grupo de nós, e seu serviço de gerenciamento é executado em um dos três hosts juntamente com os outros serviços. Um domínio de falha pode ser um servidor bare metal ou uma máquina virtual em seu próprio servidor físico; três máquinas virtuais em um mesmo servidor físico não garantem essa separação. Essa configuração tolera a perda de um host e mantém duas réplicas do armazenamento de metadados e dois serviços MDS disponíveis.
+
+
+
+[[multitenant-deployments]]
+=== Implantações multilocatárias
+
+Com o modelo de implantação multitenant do Novus, vários tenants compartilham uma frota de pelo menos três hosts bare metal dedicados para MDS. Cada tenant recebe sua própria pilha de software em cada host. Essa pilha inclui um serviço de metadados, um gateway para o repositório de metadados e um nó de dados do próprio repositório de metadados distribuído do tenant. O repositório de metadados de cada tenant abrange os três hosts; nenhum processo de gateway ou banco de dados é compartilhado entre os tenants. Trata-se de multitenancy nativa de processo, que não coloca cada tenant em uma máquina virtual.
+
+A separação de rede começa com um namespace de rede Linux dedicado e uma VLAN para cada stack de tenant. A malha de rede mapeia cada VLAN para seu próprio domínio de encaminhamento (VNI e VRF). Os tenants podem, portanto, usar sub-redes IP sobrepostas e reutilizar endereços e portas dos nós do armazenamento de metadados sem conflitos. Cada tenant tem um endereço IP virtual (VIP) de serviço BGP estável. Uma réplica anuncia esse endereço somente quando seu serviço de metadados, gateway e caminho do armazenamento de metadados estiverem prontos. Dois tenants podem usar o mesmo endereço IP virtual somente se usarem portas NFS diferentes. Assim que o MDS retorna um layout de arquivo, os dados em massa trafegam diretamente entre o cliente e as interfaces de servidor de dados do ONTAP do tenant. Os dados não passam pelo MDS.
+
+O compartilhamento de hosts exige um planejamento cuidadoso da capacidade e uma compreensão do risco de falha compartilhada. Cada tenant precisa de CPU e memória suficientes para seu serviço de metadados, gateway e nó de dados, e o posicionamento deve preservar esses requisitos mínimos juntamente com a sobrecarga do host. Uma falha ou operação de catálogo nos processos de um tenant geralmente fica restrita a esse tenant. Uma falha de host, no entanto, remove uma réplica do MDS e um nó de dados de todos os tenants nesse host. As pilhas de tenants compartilham um kernel de host, portanto esse isolamento não é tão forte quanto um limite de segurança de máquina virtual.
+
+
+
+[[benefit-of-using-multitenancy]]
+== Benefício de usar multilocação
+
+A multilocação do Novus permite que um provedor atenda vários clientes em infraestrutura compartilhada, mantendo separados os serviços de tenant, as redes, os repositórios de metadados e os recursos de storage. Existem diversas vantagens em usar a multilocação.
+
+Utilização eficiente da infraestrutura:: Vários clientes podem compartilhar os mesmos hosts físicos de MDS, em vez de exigir uma frota de hosts separada para cada cliente. Isso pode reduzir a capacidade ociosa e os custos, além de melhorar a eficiência geral da infraestrutura.
+Metadados independentes e limites de rede:: O repositório de metadados de cada locatário usa volumes e chaves criptografados separados, em vez de compartilhar um banco de dados ou domínio de criptografia de metadados com outros locatários. Isso permite que a proteção de metadados e as operações de substituição de chaves sejam gerenciadas dentro do escopo do locatário associado.
+Manutenção e recuperação com escopo de tenant:: Armazenamentos de metadados separados permitem que operações de backup, restauração e gerenciamento de catálogo sejam direcionadas a um locatário individual. Falhas de serviço e manutenções específicas de um locatário podem, portanto, ter um impacto mais limitado do que operações em um banco de dados compartilhado entre clientes, embora falhas do host físico continuem sendo eventos entre locatários.
+Alocação de recursos alinhada às necessidades do cliente:: Os provedores podem dimensionar o processamento de metadados e a memória de catálogo para cada locatário e aplicar limites de CPU, memória e tarefas aos seus processos de MDS e banco de dados. Esses controles ajudam a gerenciar cargas de trabalho concorrentes em hosts compartilhados; os controles de taxa de transferência de volume de dados e de IOPS são tratados separadamente por meio do ONTAP QoS.
+
+
+
+
+[[enforcing-multitenancy-through-isolation]]
+== Aplicando multitenancy por meio do isolamento
+
+O Novus implementa a multilocação por meio do isolamento de recursos. Cada locatário opera em seu próprio ambiente separado, com limites definidos para manter os recursos e as operações de cada locatário isolados dos demais, mesmo que os locatários possam compartilhar os mesmos hosts subjacentes.
+
+[cols="1,5"]
+|===
+| Camada | Mecanismo de isolamento 
+
+
+| Rede | Cada locatário recebe sua própria VLAN, que o switch mapeia para um VNI e uma VRF dedicados, e seu próprio endereço IP virtual estável do serviço BGP. Uma réplica anuncia esse endereço somente quando seu serviço de metadados, gateway e caminho do armazenamento de metadados distribuídos estiverem prontos. No lado do servidor de dados, cada locatário também tem seu próprio IPspace do ONTAP, VLAN e LIFs de dados, para que os locatários possam usar prefixos sobrepostos e endereços repetidos sem conflitos. Depois que o MDS retorna um layout, os clientes leem e gravam diretamente nos LIFs de dados na mesma rede do locatário, de modo que o MDS não fica no caminho de dados em massa. 
+
+
+| Metadados | Cada locatário tem seu próprio endpoint pNFS v4.2 e armazenamento de metadados distribuído; eles são executados juntos em um namespace de rede Linux dedicado, e o namespace raiz do host contém apenas a infraestrutura de gerenciamento e storage. Cada pilha de locatário é executada com sua própria identidade de serviço, e o serviço de metadados acessa seu gateway por meio de um socket local por locatário, que o gateway verifica com base nessa identidade. 
+
+
+| Dados | Cada tenant tem seu próprio ONTAP SVM dedicado, com seu próprio IPspace, VLAN, LIFs, política de exportação e volume, de modo que os dados de nenhum tenant sejam armazenados ou fornecidos pelos objetos de outro tenant. Durante a configuração, o MDS monta cada servidor de dados por NFSv3, portanto a política de exportação deve permitir NFSv3 a partir dos endereços de tenant dos nós principais do MDS. Cada namespace usa um volume novo e vazio, que o MDS testa com uma montagem e gravação de teste. 
+
+
+| Criptografia | Os dados do locatário são criptografados com unidades de autocriptografia e criptografia de volume granular por locatário com chaves por locatário. As chaves de unidade e de volume podem ser mantidas em um gerenciador de chaves externo via KMIP. Cada host também mantém um volume lógico LUKS2 (dm-crypt, AES-XTS) por locatário para os dados do repositório de metadados distribuídos desse locatário. Cada volume tem sua própria chave aleatória, desbloqueada pelo TPM 2.0 ou por um arquivo de chaves do disco raiz, e o MDS inicia somente depois que o volume é desbloqueado e montado. 
+
+
+| Identidade | Cada locatário pode usar seu próprio provedor de identidade, por exemplo, um baseado em OIDC. Isso mantém a autenticação separada para cada locatário, de modo que os usuários e as credenciais de um locatário não sejam compartilhados nem gerenciados por outro. 
+|===
+
+
+[[illustration-of-a-novus-multitenant-deployment]]
+== Ilustração de uma implementação multitenant do Novus
+
+A figura a seguir ilustra uma implantação multitenant típica do Novus. Três tenants estão logicamente separados, embora compartilhem a mesma infraestrutura física.
+
+image:novus-multitenancy.png["Novus multilocação"]
