@@ -1,0 +1,78 @@
+---
+sidebar: sidebar 
+permalink: administer/add-ndd-node-group.html 
+keywords: novus, novus data director, ndd, node group, add, host prepare, namespace apply 
+summary: Adicione um grupo de nós do Novus Data Director a um cluster Novus existente para expandir sua capacidade de metadados ou substituir nós com falha. 
+---
+= Adicionar um grupo de nós do Novus Data Director a um cluster do Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Adicione um grupo de nós do Novus Data Director (NDD) a um cluster Novus existente para alterar o tamanho do cluster ou substituir nós com falha.
+
+.Antes de começar
+O Passwordless `sudo` funciona a partir de um nó NDD existente para o novo host.
+
+.Passos
+. Verifique se o cluster está íntegro:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+. Adicione o novo host à configuração do site:
++
+.. Adicione o host à lista de hosts.
+.. Anexe o host aos anexos de domínio de rede do namespace.
+.. Anexe o host aos hosts de dados do repositório de metadados, em múltiplos da contagem de réplicas.
+.. Adicione o host aos hosts MDS do serviço de protocolo.
++
+Mantenha as entradas existentes em ordem. As listas só permitem acréscimos.
+
+
+
+. Prepare apenas o novo host:
++
+[source, cli]
+----
+ndd-admin host prepare --config site.py --host <new-host-address> --packages-dir /root/rpms --yes
+----
+. Veja uma prévia da alteração:
++
+[source, cli]
+----
+ndd-admin namespace apply --config site.py --namespace <namespace> --check
+----
+. Aplique a alteração:
++
+[source, cli]
+----
+ndd-admin namespace apply --config site.py --namespace <namespace> --yes
+----
++
+O comando apply adiciona o novo host ao namespace. Ele não reimplanta os nós que já estão no namespace. Quando for concluído, ele exibirá uma mensagem como a seguinte, em que `N` é o número da geração:
+
++
+[listing]
+----
+Applied namespace <namespace> (generation N)
+----
+. Verifique se o novo nó está ativo:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- status
+----
+
+
+.Resultado
+Todos os nós, incluindo o novo, estão no novo estado do ciclo de vida na saída de status, e as verificações passam.

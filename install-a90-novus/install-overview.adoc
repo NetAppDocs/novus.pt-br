@@ -1,0 +1,37 @@
+---
+permalink: install-a90-novus/install-overview.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, install, setup, workflow, deployment, install, deploy, installing, deploying 
+summary: Prepare seu site, instale os switches front-end, instale e conecte cada par de HA, ligue os switches front-end e cada par de HA e, em seguida, implante o NetApp Novus no seu AFF A90 para o sistema NetApp Novus. 
+---
+= Fluxo de trabalho de instalação e configuração do AFF A90 para sistemas de storage NetApp Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Para instalar o seu AFF A90 para o sistema NetApp Novus, primeiro prepare o local. Em seguida, instale os front-end switches, instale e conecte cada par de HA na sua configuração Novus, ligue os front-end switches e ligue cada par de HA. Depois que todos os pares de HA estiverem ligados, implemente o NetApp Novus.
+
+
+NOTE: Você sempre instala um sistema de storage AFF A90 como um par de HA de dois controladores. Instale e ligue os switches front-end apenas uma vez. Repita as tarefas de instalação, cabeamento e inicialização do sistema de storage para cada par de HA na sua configuração Novus.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-1.png["Um"]link:install-requirements.html["Analise os requisitos de instalação"]
+[role="quick-margin-para"]
+Analise os equipamentos e as ferramentas necessários para instalar seu sistema de storage e analise as precauções de elevação e segurança.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-2.png["Dois"]link:install-prepare.html["Prepare-se para instalar o AFF A90 para o sistema de storage NetApp Novus"]
+[role="quick-margin-para"]
+Para se preparar para instalar o seu sistema, você precisa organizar o local, verificar os requisitos ambientais e elétricos e confirmar se há espaço em rack para o sistema de storage, as gavetas de storage e os front-end switches. Em seguida, desembalhe o equipamento, compare o conteúdo com a lista de embalagem e registre o hardware para ter acesso aos benefícios de suporte.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-3.png["Três"]link:install-hardware.html["Instale os switches front-end e o hardware do AFF A90 para o sistema de storage NetApp Novus"]
+[role="quick-margin-para"]
+Instale os dois switches front-end uma única vez. Os switches devem ser switches front-end compatíveis com 100G/400G que ofereçam suporte ao RoCEv2. Em seguida, para cada par de HA, instale os kits de trilhos para os dois controladores e quaisquer gavetas de storage, e instale e fixe seu sistema de storage e as gavetas no gabinete ou rack. Se você usar switches de storage para as conexões das gavetas, instale-os também. Por fim, fixe os dispositivos de gerenciamento de cabos na parte traseira do sistema de storage para organizar o roteamento dos cabos.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-4.png["Quatro"]link:install-cable.html["Conecte os controladores do AFF A90 para o sistema de storage NetApp Novus para cada par de HA"]
+[role="quick-margin-para"]
+Analise o link:a90-novus-cable-overview.html["configurações suportadas"] e o link:install-network-reqs.html["requisitos de rede"]. Em seguida, para cada par de HA, conecte os dois controladores diretamente um ao outro para o tráfego de HA e de cluster e conecte os controladores aos dois switches front-end, à rede de gerenciamento e a quaisquer shelves de storage NS224. Você pode conectar as shelves diretamente aos controladores ou por meio de dois switches de storage.
+
+.image:https://raw.githubusercontent.com/NetAppDocs/common/main/media/number-5.png["Cinco"]link:install-power-hardware.html["Ligue os switches front-end e o AFF A90 para o sistema de storage NetApp Novus"]
+[role="quick-margin-para"]
+Ligue os dois switches front-end de uma só vez. Seu administrador de rede concluirá a configuração dos switches. Em seguida, para cada par de HA, ligue todas as gavetas de storage e atribua seus IDs de gaveta. Depois, conecte o laptop ou console a um controlador e conecte ambos os controladores às fontes de alimentação. Após ligar o último par de HA, implante o NetApp Novus.

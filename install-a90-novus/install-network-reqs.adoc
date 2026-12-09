@@ -1,0 +1,140 @@
+---
+sidebar: sidebar 
+permalink: install-a90-novus/install-network-reqs.html 
+keywords: aff a90 for netapp novus, novus, network requirements, hps network, high-performance storage, front-end switches, roce, vlan, mtu, bgp, data director 
+summary: Colete as informações de rede e confirme se os requisitos de rede HPS, servidor NDD, acesso e cabeamento foram atendidos antes de instalar um sistema de storage AFF A90 para NetApp Novus. 
+---
+= Requisitos de rede para o seu AFF A90 para o sistema de storage NetApp Novus
+:hardbreaks:
+:allow-uri-read: 
+:nofooter: 
+:icons: font
+:linkattrs: 
+:imagesdir: ../media/
+
+
+[role="lead"]
+Registre as informações necessárias para cada rede que você conectar ao seu AFF A90 para o sistema de storage NetApp Novus e certifique-se de que sua rede de storage de alto desempenho (HPS) atenda aos requisitos para o tráfego de dados RDMA.
+
+Seu administrador de rede deve concluir a configuração dos switches, VLANs, rotas, listas de controle de acesso (ACLs) e peers BGP antes de implantar o NetApp Novus. A implantação do NetApp Novus não configura seus switches.
+
+
+
+[[gather-network-information]]
+== Reunir informações de rede
+
+Antes de instalar o seu AFF A90 para o sistema de storage NetApp Novus, reúna as informações de rede necessárias.
+
+* Endereços IP de gerenciamento de nós (um por controlador) e as credenciais dos controladores
++
+Você atribui o endereço IP de gerenciamento do nó quando você link:install-power-hardware.html#step-5-prepare-for-the-netapp-novus-deployment["prepare-se para a implantação do NetApp Novus"]. Os controladores são gerenciados pela porta de serviço Ethernet (ícone de chave inglesa). Use as mesmas credenciais em ambos os controladores de um par de HA.
+
++
+Consulte o documento  https://hwu.netapp.com["Hardware Universe"^] para obter as informações mais recentes.
+
+* CIDR da rede de gerenciamento e endereço IP do gateway
+* Endereço IP de gerenciamento do cluster para cada par de HA
++
+O endereço IP de gerenciamento do cluster é um endereço IP exclusivo da interface de gerenciamento do cluster, usado pelo administrador do cluster para acessar a VM de storage administrativo e gerenciar o cluster. Você pode obter esse endereço IP com o administrador responsável pela atribuição de endereços IP em sua organização.
+
+* Endereços IP de gerenciamento para cada um dos três servidores Novus Data Director (NDD) e para todos os switches aplicáveis.
+* Endereços IP de dados
++
+Cada interface lógica de dados (LIF) requer um endereço IP exclusivo. Por padrão, cada VM de storage de locatário tem uma LIF de dados na porta e8a e uma LIF de dados na porta e11a.
+
+* ID da VLAN do locatário, CIDR da sub-rede de dados, gateway e quaisquer rotas estáticas
++
+Use uma VLAN de dados, uma sub-rede e um gateway para cada tenant em cada cluster do ONTAP. Compartilhe a VLAN entre as portas de dados do cluster. Mantenha o mesmo domínio de broadcast da Camada 2 em ambos os controladores do par de HA para que as LIFs possam realizar failover.
+
+* Nomes de domínio DNS
+* Endereços IP do servidor de nomes DNS
+* Endereços IP do servidor NTP
+
+
+
+
+[[network-requirements-for-the-hps-network]]
+== Requisitos de rede para a rede HPS
+
+A rede HPS transporta o tráfego de dados entre seus clientes, os servidores NDD e os controladores do sistema de storage. Os dois switches front-end são os switches leaf do lado do storage da rede HPS, e você conecta cada controlador a ambos. O sistema de storage suporta quaisquer switches front-end compatíveis com 100G/400G. Para ver as etapas de instalação do switch, consulte link:install-hardware.html["Instale os switches front-end e o AFF A90 para o hardware NetApp Novus em um gabinete ou rack"].
+
+Certifique-se de que a rede HPS atenda aos seguintes requisitos:
+
+* A rede deve suportar conexões 400GbE para as portas de dados do controlador (e8a e e11a).
+* A rede deve suportar RoCEv2 de ponta a ponta entre seus clientes e as interfaces de dados do sistema de storage.
+* O Controle de Fluxo Prioritário (PFC) e a Notificação Explícita de Congestionamento (ECN) devem ser configurados de forma consistente em toda a malha.
++
+Por padrão, as portas de dados do controlador e8a e e11a usam controle de fluxo PFC na fila PFC 3.
+
+* Todo o caminho de rede deve suportar a MTU de dados padrão do ONTAP de 9000 bytes, além de qualquer sobrecarga de encapsulamento.
+* A rede deve fornecer largura de banda de RDMA sem superinscrição.
+* As portas e8a e e11a não devem ser configuradas como um grupo de interfaces ou uma agregação LACP. NFSv3 sobre RDMA não tem suporte em portas agregadas.
+* Seus clientes precisam ser capazes de acessar tanto o endereço de serviço NDD quanto as LIFs de dados do sistema de storage. Os clientes leem e gravam dados de arquivos diretamente nos servidores de dados do ONTAP, portanto, o acesso apenas ao NDD não é suficiente.
+
+
+
+
+[[network-requirements-for-the-ndd-servers]]
+== Requisitos de rede para os servidores NDD
+
+Os servidores NDD são servidores separados que executam o serviço de metadados. Você ou seu parceiro os fornecem. Eles não fazem parte do AFF A90 para o sistema de storage NetApp Novus e não são o host de implantação. Os servidores NDD são instalados e configurados separadamente, portanto esta seção lista apenas os pré-requisitos do servidor NDD. Certifique-se de que os servidores NDD atendam aos seguintes requisitos:
+
+* Você precisa de pelo menos três servidores NDD para cada implementação do Novus. Três servidores NDD suportam pelo menos um par de HA, portanto, você não precisa de três servidores para cada controlador.
+* Os três servidores NDD devem estar em três domínios de falha separados.
+* Os servidores NDD devem ser servidores x86 que atendam às especificações da NetApp. Servidores bare metal são recomendados para produção. Máquinas virtuais requerem aprovação da NetApp.
+* Cada servidor NDD deve ter duas placas de interface de rede (NICs) de 400GbE com portas OSFP.
+* Cada servidor NDD deve executar o RHEL 9.8. Instale o sistema operacional e configure a rede do host em cada servidor NDD antes de implantar o NetApp Novus.
+
+
+Confirme o modelo do servidor, a configuração da CPU, o firmware, as placas de rede e o dimensionamento com sua equipe de contas da NetApp antes de fazer o pedido dos servidores.
+
+Reúna as seguintes informações para os três servidores físicos NDD:
+
+* Um prefixo ponto a ponto /31 para cada sessão de peering eBGP entre um servidor NDD e o switch.
+* Um endereço IP virtual anycast (VIP) de serviço NDD, anunciado como um prefixo /32.
+* Os endereços IP locais e dos pares, os números AS locais e dos pares, as informações de VLAN e as configurações BFD para cada par BGP.
+
+
+
+
+[[access-requirements]]
+== Requisitos de acesso
+
+O host de implantação e o plano de controle do Novus são componentes diferentes com requisitos de acesso distintos.
+
+Host de implantação:: O computador Linux que contém os scripts de implantação, arquivos de configuração, pacotes e ferramentas. Você executa a implantação a partir deste host. Ele implanta primeiro o AFF A90 para o sistema de storage NetApp Novus e, em seguida, os servidores NDD. Os scripts de implantação exigem Python 3.10 ou posterior.
+Plano de controle do Novus:: O software de gerenciamento que coordena o inventário do Novus, a alocação de recursos e o provisionamento em todo o AFF A90 para os sistemas de storage Novus da NetApp e os servidores NDD. O plano de controle do Novus não é o plano de controle de roteamento dos seus switches spine e leaf. Os requisitos de acesso ao plano de controle se aplicam somente se você usar o plano de controle do Novus.
+
+
+Certifique-se de que o host de implantação tenha o seguinte acesso:
+
+* É necessário acesso às interfaces de gerenciamento de todos os controladores, incluindo os endereços de gerenciamento dos nós e, após a criação do cluster, o endereço de gerenciamento do cluster de cada par de HA. Você também precisa de credenciais válidas de administrador do ONTAP.
+* Os endereços LIF de dados do sistema de storage. A implementação usa esses endereços para definir os locais de exportação NFS (`<data-LIF-IP>:/<volume>`) na configuração de implementação do NDD.
+* Acesso de rede aos endereços de LIF de dados. O acesso de gerenciamento por si só não é suficiente.
+* Acesso SSH aos três servidores NDD (porta TCP 22 por padrão). A conta deve ter os privilégios para instalar pacotes e configurar o armazenamento local sem uma solicitação adicional de senha.
+
+
+Se você utiliza o plano de controle Novus, certifique-se de que ele tenha o seguinte acesso:
+
+* Acesso à interface de gerenciamento do cluster de cada par de HA via HTTPS (porta TCP 443).
+* Acesso às interfaces de gerenciamento dos servidores NDD via SSH (porta TCP 22 por padrão).
+
+
+Certifique-se de que o seguinte acesso também esteja disponível:
+
+* Cada servidor NDD pode acessar cada LIF de dados do sistema de storage pela porta TCP 2049. Os servidores NDD testam a montagem das exportações NFS, verificam o acesso de gravação e registram os volumes como armazenamentos de dados.
+* O software NDD utiliza as portas TCP 2049, 50051 e 1186.
+* Os clientes e os servidores NDD podem acessar os serviços NFS sobre RDMA nas LIFs de dados do AFF A90 para o sistema de storage Novus da NetApp. Use políticas de exportação com escopo de locatário para isolar o acesso do locatário.
+
+
+
+
+[[cabling-requirements]]
+== Requisitos de cabeamento
+
+* Você possui a quantidade e o tipo adequados de cabos e conectores para seu sistema de storage e switches front-end. Consulte o  https://hwu.netapp.com["Hardware Universe"^].
+* Você possui os cabos 400GbE apropriados para as conexões entre os controladores e os switches front-end. Os transceptores e os cabos em ambas as extremidades de cada link devem ser mutuamente compatíveis e suportados pelo fornecedor do switch.
+
+
+.Qual é o próximo passo?
+Após analisar os requisitos de rede, você link:install-cable.html["Conecte os cabos dos controladores do seu AFF A90 para o sistema de storage NetApp Novus"].

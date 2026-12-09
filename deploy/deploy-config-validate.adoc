@@ -1,0 +1,150 @@
+---
+sidebar: sidebar 
+permalink: deploy/deploy-config-validate.html 
+keywords: novus, deploy manager, validate, validate deployment, health checks 
+summary: Você deve validar a implantação do Novus para confirmar se ela está íntegra e se os clientes conseguem acessar o namespace do locatário. 
+---
+= Valide a implementação do Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Você deve validar a implantação do Novus para confirmar se ela está íntegra e se os clientes conseguem acessar o namespace do locatário.
+
+.Sobre esta tarefa
+Valide cada locatário separadamente, repetindo as etapas do cliente para cada locatário na implantação. As etapas do cliente usam apenas comandos padrão do Linux, portanto o Novus não requer nenhum software específico do Novus no cliente de armazenamento. Como a validação grava arquivos no namespace do locatário, execute-a em um diretório de teste e remova os arquivos de teste quando terminar. Se uma verificação falhar, corrija a causa e execute a verificação novamente, e não aprove a transferência até que todas as verificações sejam aprovadas.
+
+A validação abrange toda a solução na ordem em que um cliente normalmente a utiliza. Você deverá concluir as seguintes tarefas:
+
+* Execute as verificações de integridade no Deploy Manager
+* Montar um namespace de locatário a partir de um cliente de armazenamento
+* Escreva arquivos no namespace e liste-os
+* Documente os resultados
+
+
+.Antes de começar
+Certifique-se de ter preparado o ambiente de implantação conforme descrito em link:../get-started/requirements.html["Requisitos da Novus"] e também em xref:./learn-deploy.adoc[Saiba mais sobre como implementar o Novus]. Você também precisa ter concluído as etapas de implantação para o AFF A90 para Novus e os servidores NDD. Além disso, você precisará do seguinte:
+
+* O AFF A90 foi concluído para implantações Novus e NDD. Os clusters do ONTAP e os tenants devem exibir o status *Ready*. Consulte xref:./deploy-config-ods.adoc[Configure um AFF A90 para o cluster de servidores de dados Novus ONTAP] e xref:./deploy-config-ndd.adoc[Implante o software Novus Data Director].
+* O endereço do Deploy Manager e as credenciais de uma conta que possa fazer login.
+* Um cliente de armazenamento Linux disponível e em execução, com o seguinte:
++
+** Um cliente NFS v4
+** Acesso à rede ao endereço IP virtual do locatário na porta TCP 2049 e ao AFF A90 para o caminho de dados Novus
+** A capacidade de resolver os nomes de host do servidor NDD
+** Acesso root ou uma conta que possa executar o comando `mount`
+
+
+* O endereço IP virtual de cada locatário que você deseja validar. Se os locatários compartilharem um endereço IP virtual, a porta NFS de cada locatário.
+* Os nomes dos locatários a serem validados.
+
+
+[NOTE]
+====
+Se uma etapa falhar, use as seguintes informações para encontrar a causa:
+
+* Se a montagem retornar `ECONNREFUSED`, o endereço IP virtual do locatário não está configurado no servidor NDD.
+* Se a montagem travar ou retornar `NFS4ERR_DELAY`, o servidor NDD não está pronto ou ainda está no período de carência. Aguarde e tente novamente.
+* Se a montagem funcionar, mas a E/S estiver limitada a 64 KiB, o cliente fixou um tamanho de transferência pequeno no momento da montagem. Desmonte o namespace e monte-o novamente depois que o operador corrigir o servidor de dados.
+* Se a montagem falhar ou travar, verifique se o caminho de rede do cliente para o endereço IP virtual na porta TCP 2049 está aberto e se os servidores NDD estão funcionando corretamente.
+
+
+====
+.Passos
+. Em um navegador, acesse o Deploy Manager e faça login:
++
+`\https://<FQDN_OR_IPADDR>:5011`
+
+. No painel esquerdo, selecione *Logging*.
+. Selecione *Atualizar* para executar as verificações.
++
+O Deploy Manager executa as seguintes verificações:
+
++
+[cols="1,3"]
+|===
+| Verificar | O que isso confirma 
+
+
+| Status de replicação do banco de dados de metadados | O repositório de metadados é replicado em todos os servidores NDD. 
+
+
+| Conectividade do servidor MDS | O Deploy Manager consegue alcançar cada servidor NDD. 
+
+
+| O AFF A90 para conectividade Novus | O Deploy Manager consegue alcançar cada AFF A90 do cluster Novus. 
+|===
+. Analise os resultados.
++
+Todas as verificações devem mostrar *Pass*. Se uma verificação mostrar outro status, corrija a causa, selecione *Refresh* e confirme que a verificação mostra *Pass* antes de continuar.
+
+. No cliente de armazenamento, crie um ponto de montagem para o locatário:
++
+`mkdir -p /mnt/<tenant>`
+
+. Monte o namespace do locatário usando o endereço IP virtual do locatário:
++
+`mount -t nfs4 -o proto=tcp,minorversion=1 <tenant_vip>:/ /mnt/<tenant>`
+
++
+*Exemplo*
+
++
+`mount -t nfs4 -o proto=tcp,minorversion=1 10.4.1.20:/ /mnt/tenant1`
+
++
+Se os inquilinos compartilharem um endereço IP virtual, adicione `port=<nfs_port>` às opções de montagem. O primeiro inquilino usa a porta 2049, o segundo usa a porta 2050 e assim por diante, na ordem dos inquilinos.
+
+. Confirme se o namespace está montado:
++
+`nfsstat -m`
+
++
+A saída lista o endereço IP virtual do locatário e as opções de montagem. O comando mount retorna 0.
+
+. Escreva arquivos de teste no namespace:
++
+.. Crie um diretório de teste:
++
+`mkdir /mnt/<tenant>/validation`
+
+.. Copie um arquivo para o diretório, ou escreva um:
++
+`dd if=/dev/zero of=/mnt/<tenant>/validation/testfile bs=1M count=1024`
+
+
+
+. Liste os arquivos no espaço de nomes:
++
+`ls -l /mnt/<tenant>/validation`
+
++
+O arquivo de teste aparece na listagem com o tamanho esperado. Cada comando retorna 0.
+
+. Opcional: confirme se o cliente lê os dados diretamente dos servidores de dados e não envia todas as operações de E/S através do servidor NDD.
++
+`grep -E 'LAYOUTGET|GETDEVICEINFO|LAYOUTCOMMIT' /proc/self/mountstats`
+
++
+As contagens são maiores que zero após você gravar o arquivo. Contagens zero, mesmo que as operações de leitura e gravação funcionem, indicam que o cliente não recebeu um layout de caminho de dados. Nesse caso, peça ao operador para verificar os servidores de dados antes de prosseguir.
+
+. Remova os arquivos de teste e desmonte o namespace:
++
+`rm -r /mnt/<tenant>/validation`
+
++
+`umount /mnt/<tenant>`
+
+. Repita as etapas 5 a 11 para cada locatário.
+. Documente os resultados para aprovar a transferência para o operador. Registre o seguinte:
++
+** A data da validação e o nome da pessoa que a realizou
+** O resultado de cada verificação do Deploy Manager (*Aprovado* para todas)
+** Para cada locatário, o endereço IP virtual que você montou e a confirmação de que os arquivos foram gravados e listados
+** O status das métricas no Grafana, caso você tenha configurado a observabilidade
+** Quaisquer problemas que você encontrou e como os corrigiu
+
+
+

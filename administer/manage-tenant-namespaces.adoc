@@ -1,0 +1,203 @@
+---
+sidebar: sidebar 
+permalink: administer/manage-tenant-namespaces.html 
+keywords: novus, tenant, namespace, ndd-admin, list, monitor, health, performance, update, pause, resume, backup, rotate key, delete 
+summary: Pausar, retomar, fazer backup e rotacionar as chaves de um namespace de locatário do Novus e excluir um namespace de locatário com o ndd-admin. 
+---
+= Gerenciar namespaces de locatários do Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Atualize e remova os namespaces de tenant do Novus para manter os namespaces e desvincular tenants.
+
+.Sobre esta tarefa
+Um locatário tem um namespace global, portanto um namespace e as instâncias de locatário têm uma correspondência de um para um.
+
+.Antes de começar
+Você precisa ter acesso à interface de linha de comando do Novus Data Director (NDD).
+
+
+
+[[update-a-tenant-namespace]]
+== Atualizar um namespace de locatário
+
+Atualize o namespace de um tenant para pausá-lo ou retomá-lo, fazer backup do seu armazenamento de metadados ou rotacionar as chaves de volume do armazenamento. Use essas atualizações para ajustar a capacidade e o desempenho, corrigir falhas ou redimensionar seu cluster Novus. Outros tenants não são afetados.
+
+Antes de alterar um namespace, confirme se o cluster está saudável e, em seguida, crie um ponto de recuperação.
+
+. Confirme se o cluster está saudável.
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+
+
+
+
+[[pause-and-resume-a-tenant-namespace]]
+=== Pausar e retomar um namespace de locatário
+
+Pausar um namespace de locatário o interrompe e mantém seus dados. Você retoma o namespace aplicando sua configuração novamente.
+
+.Passos
+. Pause o namespace:
++
+[source, cli]
+----
+ndd-admin namespace offline --config site.py --namespace <namespace> --yes
+----
+. Quando estiver pronto para retomar o namespace, aplique sua configuração:
++
+[source, cli]
+----
+ndd-admin namespace apply --config site.py --namespace <namespace> --yes
+----
++
+O comando é concluído e exibe uma mensagem semelhante à seguinte, em que `N` é o número da geração:
+
++
+[listing]
+----
+Applied namespace <namespace> (generation N)
+----
+. Verifique o status do namespace:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- status
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- tenant list
+----
+
+
+
+
+[[back-up-the-metadata-store]]
+=== Faça backup do armazenamento de metadados
+
+Fazer backup do repositório de metadados protege os metadados dos namespaces que o utilizam.
+
+.Passos
+. Faça backup do repositório de metadados.
++
+[source, cli]
+----
+ndd-admin metadata-store backup --config site.py --metadata-store <metadata-store>
+----
+
+
+
+
+[[rotate-the-volume-keys-of-the-metadata-store]]
+=== Gire as chaves de volume do armazenamento de metadados
+
+A rotação das chaves do volume substitui as chaves de criptografia do volume de armazenamento de metadados.
+
+.Passos
+. Gire as chaves.
++
+[source, cli]
+----
+ndd-admin metadata-store rotate-key --config site.py --metadata-store <metadata-store> --yes
+----
+
+
+
+
+[[delete-a-tenant-namespace]]
+== Excluir um namespace de locatário
+
+Excluir um namespace remove a instância do tenant, incluindo seu daemon, esquema e configuração. Outros tenants não são afetados. Exclua um namespace para desativar um tenant, recuperar capacidade ou se recuperar de uma falha. Após excluir o namespace, você pode opcionalmente excluir o tenant para remover o repositório de metadados.
+
+
+CAUTION: Excluir um namespace é destrutivo.
+
+.Antes de começar
+Se você planeja excluir o locatário, deve ter o seguinte:
+
+* O arquivo de configuração do site e o acesso SSH root ao host admin do NDD.
+* Acesso de administrador do ONTAP aos servidores de dados do ONTAP que dão suporte ao locatário.
+
+
+.Passos
+. Confirme se o cluster está saudável.
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+. Liste os servidores de dados que o namespace utiliza:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- ds list
+----
++
+Cada entrada é um servidor de dados do ONTAP, exibido como uma LIF e um caminho de junção. Anote os servidores de dados e o repositório de metadados, pois você precisará deles mais tarde. Execute este comando antes de destruir o namespace, pois a lista não estará disponível depois.
+
+. Interrompa o namespace e mantenha seus dados:
++
+[source, cli]
+----
+ndd-admin namespace offline --config site.py --namespace <namespace> --yes
+----
+. Destrua o namespace:
++
+[source, cli]
+----
+ndd-admin namespace destroy --config site.py --namespace <namespace> --yes
+----
++
+Se este for o último namespace no repositório de metadados, adicione a `--destroy-metadata-store` opção ao comando.
+
++
+O comando é concluído e exibe a seguinte mensagem:
+
++
+[listing]
+----
+Destroyed namespace <namespace>
+----
+. Opcionalmente, exclua o locatário:
++
+.. Em cada servidor de dados ONTAP que você anotou na primeira etapa, exclua os volumes que davam suporte ao tenant:
++
+[source, cli]
+----
+volume offline -vserver <svm_name> -volume <volume_name>
+----
++
+[source, cli]
+----
+volume delete -vserver <svm_name> -volume <volume_name>
+----
+.. Exclua a máquina virtual de armazenamento que dava suporte ao tenant:
++
+[source, cli]
+----
+vserver delete -vserver <svm_name>
+----
+
+
+
+
+.O que vem a seguir
+Se você usou a `--destroy-metadata-store` opção e quer reutilizar o nome do locatário, use o Tenancy service para apagar o volume do armazenamento de metadados do namespace excluído antes de recriar um namespace com o mesmo nome do que você excluiu.

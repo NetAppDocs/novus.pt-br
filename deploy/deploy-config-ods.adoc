@@ -1,0 +1,115 @@
+---
+sidebar: sidebar 
+permalink: deploy/deploy-config-ods.html 
+keywords: novus, deploy manager, ontap data servers, deploy cluster, cluster configuration, aggregates, tenants, svm 
+summary: 'Você usa o Novus Deploy Manager para configurar e implantar um AFF A90 para o par de HA do Novus como um cluster de dois nós do ONTAP, incluindo os agregados, a rede e o armazenamento do locatário. Você precisa configurar pelo menos um cluster do ONTAP antes de implantar os servidores Novus Data Director (NDD), porque os volumes que você cria são necessários para a implantação do NDD.' 
+---
+= Configure um AFF A90 para o cluster de servidores de dados Novus ONTAP
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Você usa o Novus Deploy Manager para configurar e implantar um AFF A90 para o par de HA do Novus como um cluster de dois nós do ONTAP, incluindo os agregados, a rede e o armazenamento do locatário. Você precisa configurar pelo menos um cluster do ONTAP antes de implantar os servidores Novus Data Director (NDD), porque os volumes que você cria são necessários para a implantação do NDD.
+
+.Sobre esta tarefa
+Você configura um par de HA como um único cluster do ONTAP. Para configurar mais de um cluster, conclua as etapas para cada par de HA. O Deploy Manager executa as seguintes tarefas para cada cluster AFF A90 for Novus:
+
+* Cria o par de HA como um cluster de dois nós
+* Aplica os argumentos de inicialização necessários
+* Cria os agregados de dados e os grupos RAID
+* Configura as portas de rede, VLANs, IPspaces e domínios de broadcast
+* Cria uma máquina virtual de armazenamento para cada locatário e configura o serviço NFS
+* Se você habilitar a criptografia, instala os certificados e habilita o gerenciamento de chaves externas para cada máquina virtual de armazenamento
+* Cria as interfaces de rede de dados, políticas de exportação e rotas estáticas
+* Cria os volumes FlexVol e os coloca online
+
+
+O Deploy Manager valida suas entradas antes de efetuar qualquer alteração no sistema. Se você interromper e reiniciar a implantação após corrigir um problema, as etapas já concluídas serão exibidas como finalizadas.
+
+.Antes de começar
+Certifique-se de que você concluiu a preparação em xref:./learn-deploy.adoc[Saiba mais sobre como implementar o Novus] para o AFF A90 para obter informações de hardware, rede e local da Novus. Além disso, você precisará do seguinte:
+
+* O Deploy Manager está instalado e em execução. Consulte xref:./deploy-install.adoc[Instale e inicie o Novus Deploy Manager].
+* O endereço do Deploy Manager e as credenciais de um usuário que pode fazer login.
+* Um nome de cluster que ainda não esteja sendo usado no Deploy Manager. Um nome de cluster duplicado é rejeitado.
+* Os detalhes de cada seção da janela do cluster: detalhes do cluster, detalhes do nó, credenciais, detalhes do agregado, criptografia e locatários.
+* Se você planeja habilitar a criptografia, o certificado do cliente da SVM, o certificado da CA do servidor do protocolo de interoperabilidade de gerenciamento de chaves (KMIP) e a lista de servidores de chaves para cada locatário.
+
+
+.Passos
+. Em um navegador, acesse o Deploy Manager e faça login:
++
+`\https://<FQDN_OR_IPADDR>:5011`
+
+. No painel de navegação à esquerda, selecione *ONTAP Data Servers*.
+. No lado direito da página, selecione *Deploy Cluster*.
+. Defina o número de clusters para configurar no seu ambiente.
++
+Um novo cluster aparece na lista.
+
+. Ao lado do novo nome do cluster, selecione *Adicionar detalhes*.
++
+Uma janela pop-up se abre com várias seções suspensas de configuração.
+
+. Preencha cada seção com as informações que você já preparou e reuniu:
++
+[cols="1,3"]
+|===
+| Seção | O que você fornece 
+
+
+| Detalhes do cluster | O nome do cluster, o endereço IP de gerenciamento do cluster, a máscara de rede e o gateway, o domínio DNS e os servidores DNS, os servidores NTP, a máscara de rede e o gateway da rede de dados e o caminho para o arquivo de licença do ONTAP no host de implantação. 
+
+
+| Detalhes do nó | O endereço IP de gerenciamento e o número de série do hardware de cada nó. O Deploy Manager usa os números de série para identificar os nós no par de HA. 
+
+
+| Credenciais | A conta de administrador do ONTAP, que deve ser `admin` para um novo cluster, e a senha. A senha deve ter pelo menos oito caracteres. 
+
+
+| Detalhes do agregado | As configurações para o agregado de dados em cada nó. 
+
+
+| Criptografia | Ative ou não a criptografia. Se você ativá-la, forneça os certificados e os servidores de chaves. 
+
+
+| Locatários | Para cada locatário, o nome do locatário, o nome da máquina virtual de armazenamento, a taxa de transferência de leitura e gravação, a capacidade, as portas de dados e os endereços IP da rede de dados. 
+|===
++
+Aguarde até que cada verificação de endereço mostre uma marca de seleção verde antes de prosseguir. Uma marca de seleção verde confirma que o endereço está disponível.
+
+. Se a sua configuração exigir isso, selecione a opção para descobrir as portas de dados e revise as portas que o Deploy Manager encontra.
+. Opcional: selecione *Validar rede* para verificar as configurações de rede de um novo par de HA antes de implantar.
+. Selecione *Adicionar cluster*.
++
+O cluster foi adicionado à lista e seu status indica que está pronto para revisão.
+
+. Analise os detalhes do cluster.
++
+Para alterar um valor, selecione *Editar detalhes*. Você só pode editar os detalhes enquanto a implantação não tiver sido iniciada e não estiver em execução.
+
+. Opcionalmente selecione *Dry run* para validar a implantação sem alterar o sistema.
++
+Corrija quaisquer erros que o Deploy Manager relatar antes de continuar.
+
+. Selecione *Implantar cluster*.
+. Acompanhe o progresso na janela de implantação.
++
+A janela lista cada etapa à medida que é executada. O Deploy Manager primeiro valida a implantação, depois cria o cluster, define os argumentos de inicialização, prepara as portas de rede, cria a interface de gerenciamento e a rota padrão, configura DNS, NTP e licenças, cria os agregados e provisiona cada locatário.
+
++
+O Deploy Manager reinicia cada nó individualmente para aplicar os argumentos de inicialização. Isso é esperado e a implantação continua automaticamente.
+
+. Quando a implantação terminar, verifique o resultado.
++
+Em caso de sucesso, a janela de implantação fecha automaticamente e o cluster aparece na tabela de inventário na página *ONTAP Data Servers* com o status *Ready*.
+
++
+Se a implantação falhar, o status será *Failed* e a janela de progresso mostrará a etapa que falhou. Corrija a causa e execute a implantação novamente. As etapas já concluídas não serão repetidas.
+
+
+
+.O que vem a seguir
+Após todos os clusters ONTAP exibirem o status *Pronto*, você poderá implantar os servidores NDD. O Deploy Manager não configura o AutoSupport para transferências noturnas e semanais para a NetApp. Você deve configurar o AutoSupport separadamente após a conclusão da implantação.

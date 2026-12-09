@@ -1,0 +1,97 @@
+---
+sidebar: sidebar 
+permalink: administer/upgrade-ndd.html 
+keywords: novus, upgrade, update, ndd, data director, software 
+summary: Atualize o software Novus Data Director com a interface de linha de comando do NDD, usando uma atualização progressiva que verifica a integridade do cluster e atualiza um NDD por vez. 
+---
+= Atualize o software do Novus Data Director
+:hardbreaks:
+:toclevels: 1
+:allow-uri-read: 
+:toclevels: 1
+:nofooter: 
+:icons: font
+:linkattrs: 
+:imagesdir: ../media/
+
+
+[role="lead"]
+Use a interface de linha de comando do Novus Data Director (NDD) para atualizar o software NDD. Você controla uma atualização progressiva orquestrada a partir de um único host admin. O orquestrador planeja a atualização, verifica a integridade do cluster e, em seguida, atualiza um NDD por vez.
+
+O repositório de metadados mantém três réplicas síncronas em cada grupo de nós, portanto permanece online o tempo todo. Os clientes conectados a outros NDDs continuam sem interrupção. Os clientes conectados ao NDD que está sendo atualizado fazem uma breve pausa enquanto se reconectam e recuperam o estado da sessão, e depois retomam. O posicionamento dos arquivos não muda, portanto os clientes continuam a ler e gravar nos mesmos servidores de dados após a atualização. Se um nó não for atualizado, o orquestrador reverte a atualização e não continua para o próximo NDD.
+
+.Passos
+. Faça o download do software NDD no link:https://mysupport.netapp.com/site/products/all/details/novus/downloads-tab["Site de suporte da NetApp"].
++
+.. Revise todas as precauções ou problemas conhecidos listados na página de download do software NetApp Novus antes de atualizar a imagem do software NDD.
+.. Confirme que leu os avisos ou problemas conhecidos e, em seguida, leia e aceite o End User License Agreement.
+.. Faça o download dos pacotes NDD PMDS NetApp e dos pacotes PMDS Gateway em todos os hosts NDD.
++
+O  `.rpm`pacote é o pacote de instalação do software. Os arquivos separados `.sig` e `.pub` (chave pública) são usados para verificar a autenticidade do `rpm` pacote de instalação.
+
+
+
+. Analise o plano de atualização:
++
+[source, cli]
+----
+ndd-admin upgrade plan \
+  --config /root/ndd/site.py \
+  --packages-dir /root/build-<date>/rpmbundle
+----
++
+O resultado esperado mostra a ordem dos hosts, o agrupamento de namespaces e a transição de versão:
+
++
+[listing]
+----
+Rolling upgrade plan (apply <version>): 3 host(s), 6 head operation(s) across 2 namespace(s)
+    host 10.237.1.210: namespaces tenant1, tenant2
+    host 10.237.1.220: namespaces tenant1, tenant2
+    host 10.237.1.222: namespaces tenant1, tenant2
+Upgrading 3 host(s) from 0.9.2929-1.main.el9 to 0.9.2964-1.main.el9; 0 already at the target
+----
+. Verifique se os hosts estão prontos para a atualização:
++
+[source, cli]
+----
+ndd-admin upgrade apply \
+  --config /root/ndd/site.py \
+  --packages-dir /root/build-<date>/rpmbundle \
+  --check
+----
+. Atualize o software NDD:
++
+[source, cli]
+----
+ndd-admin upgrade apply \
+  --config /root/ndd/site.py \
+  --packages-dir /root/build-<date>/rpmbundle \
+  --rollback-packages-dir /var/lib/pmds-releases/<from-version> \
+  --yes
+----
++
+** `packages-dir` refere-se ao diretório que contém os RPMs do bundle da compilação de destino e o arquivo w6-matrix.tsv.
+** `rollback-packages-dir` refere-se ao diretório que contém os RPMs da versão atualmente instalada (importados como material de reversão). Se a versão atual já estiver no diretório local do nó NDD (/var/lib/pmds-releases/), aponte para lá. Se não estiver disponível, os pacotes atualmente instalados nos heads servirão como conjunto de reversão.
+** `yes` é necessário para confirmar a operação.
++
+O comando é executado em série. Cada host exibe verificações de gate, transições de fase e uma mensagem de conclusão.
+
+
+
+. Verifique o status da atualização:
++
+[source, cli]
+----
+ndd-admin upgrade status --config site.py
+----
++
+O seguinte é um exemplo da mensagem que você deve receber quando a atualização for concluída com sucesso:
+
++
+[listing]
+----
+pmds-rolling-update 0.10.9-1.el9 installed on 3 host(s): 10.237.1.210, 10.237.1.220, 10.237.1.222
+Rolling apply complete: 6 head operation(s) now run 0.9.2964-1.main.el9
+----
+

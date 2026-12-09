@@ -1,0 +1,90 @@
+---
+sidebar: sidebar 
+permalink: deploy/deploy-install.html 
+keywords: novus, deploy manager, install, installation, install.sh, deployment host, systemctl, port 5011, port 5012 
+summary: Você instala o Novus Deploy Manager em um host Linux de implantação extraindo o pacote e executando o instalador. Após verificar se o serviço está em execução, você pode entrar na interface do navegador para iniciar sua implantação do Novus. 
+---
+= Instale e inicie o Novus Deploy Manager
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Você instala o Novus Deploy Manager em um host Linux de implantação extraindo o pacote e executando o instalador. Após verificar se o serviço está em execução, você pode entrar na interface do navegador para iniciar sua implantação do Novus.
+
+.Antes de começar
+Certifique-se de que seu ambiente de implantação atenda aos requisitos descritos em link:../get-started/requirements.html["Requisitos da Novus"] bem como xref:./learn-deploy.adoc[Saiba mais sobre como implementar o Novus], incluindo o requisito de ter o Docker instalado. Além disso, você precisará do seguinte:
+
+* Uma conta de usuário com acesso à raiz ou `sudo` privilégios de root no host de implantação
+* O nome do host ou endereço IP que os navegadores usarão para se conectar ao Deploy Manager
+* Um caminho de rede que permite que a estação de trabalho que executa seu navegador acesse as portas TCP 5011 e 5012 no host de implantação
+* Um navegador da Web compatível
+
+
+.Passos
+. Faça download da versão desejada do pacote *NetApp Novus* em  `\https://mysupport.netapp.com/` e certifique-se de verificar o checksum antes de continuar.
+. Faça login no host de implantação como  `root` ou como um usuário com privilégios de  `sudo`.
+. Extraia o pacote do Deploy Manager:
++
+`tar xzf NetApp_Novus_Deploy_Automation_1.0.0_linux_x64.tar.gz`
+
+. Acesse o diretório extraído:
++
+`cd NetApp_Novus_Deploy_Automation_1.0.0_linux_x64`
+
+. Execute o instalador:
++
+`sudo ./install.sh`
+
++
+O instalador solicita o nome do host ou o endereço IP que os navegadores usam para se conectar ao Deploy Manager. Ele cria um certificado autoassinado, instala o Deploy Manager em `/opt/netapp/novus-deploy-automation`, e inicia o `netapp-novus-deploy-automation` serviço.
+
++
+Para instalar sem solicitações, defina o nome do host na linha de comando:
+
++
+`sudo NOVUS_HOSTNAME=<host_name_or_ip> INSTALL_NON_INTERACTIVE=1 ./install.sh`
+
+. Verifique se o serviço está em execução:
++
+`sudo systemctl status netapp-novus-deploy-automation`
+
++
+O status deve ser `active (running)`.
+
+. Verifique se a API REST responde:
++
+`curl -sk \https://localhost:5012/health`
+
++
+A resposta deve ser um objeto JSON que indique o status de integridade do serviço:
+
++
+`{"ok":true,"service":"novus-deploy-automation"}`
+
+. Verifique se a interface do navegador responde:
++
+`curl -sk -o /dev/null -w '%{http_code}\n' \https://localhost:5011/`
+
++
+O comando deve retornar `200`.
+
+. Em um navegador, acesse o endereço do Deploy Manager:
++
+`\https://<host_name_or_ip>:5011`
+
++
+*Exemplo*
+
++
+`\https://deploy01.example.com:5011`
+
++
+Seu navegador exibe um aviso de certificado porque o Deploy Manager usa um certificado autoassinado até que você instale o seu próprio; aceite o aviso para continuar.
+
+. Faça login com o nome de usuário `admin` e a senha `admin`, e então altere a senha quando solicitado.
+
+
+.O que vem a seguir
+Após fazer login, você pode usar o Deploy Manager para implantar seu AFF A90 para clusters Novus. Quando a implantação do ONTAP for concluída com sucesso, você poderá implantar os servidores NDD.

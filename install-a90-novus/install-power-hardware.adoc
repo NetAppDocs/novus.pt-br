@@ -1,0 +1,129 @@
+---
+permalink: install-a90-novus/install-power-hardware.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, front-end switches, power controllers, power on, deployment 
+summary: Ligue os switches de front-end e o AFF A90 para as gavetas de storage e os controladores do NetApp Novus, verifique as conexões e prepare os controladores para a implantação do NetApp Novus. 
+---
+= Ligue um AFF A90 para o sistema de storage NetApp Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Após instalar o hardware no rack e os cabos do seu AFF A90 para o sistema de storage NetApp Novus, ligue os switches front-end, os shelves e os controladores e, em seguida, prepare os controladores para a implantação do NetApp Novus.
+
+Se a sua configuração incluir gavetas de armazenamento NS224, ligue as gavetas e atribua seus IDs de gaveta antes de ligar os controladores. As unidades internas usam o ID fixo 00, portanto atribua um ID diferente a cada gaveta NS224.
+
+.Antes de começar
+* Certifique-se de ter concluído a instalação em rack, a preparação da energia e o cabeamento de HA, cluster, rede HPS, gerenciamento e shelves de storage.
+* Certifique-se de que os três servidores Novus Data Director (NDD) estejam instalados, cabeados e ligados, e que o sistema operacional e a rede estejam preparados em cada servidor. Os servidores NDD são instalados separadamente do AFF A90 para o sistema de storage NetApp Novus, e este tópico não os aborda.
+* Certifique-se de ter um laptop, software de emulação de terminal, o cabo de console fornecido com seu sistema de storage e um endereço IP disponível na sub-rede de gerenciamento.
+
+
+
+
+[[step-1-power-on-the-front-end-switches]]
+== Passo 1: ligue os switches front-end
+
+Ligue os dois switches front-end antes de ligar o sistema de storage. Se você conectar as shelves de storage por meio de switches de storage, ligue também os dois switches de storage. Seu administrador de rede normalmente conclui a configuração dos switches. A implantação do NetApp Novus não configura seus switches. Conclua a configuração dos switches, das VLANs, das rotas, das ACLs e dos peers BGP antes de implantar o NetApp Novus.
+
+.Passos
+. Se os switches front-end ainda não estiverem ligados, conecte os cabos de alimentação dos switches às fontes de alimentação.
+. Ligue cada switch.
+
+
+
+
+[[step-2-power-on-the-storage-shelves]]
+== Passo 2: ligue as prateleiras de storage
+
+Se a sua configuração incluir gavetas de storage NS224, ligue as gavetas e atribua um ID exclusivo a cada uma antes de ligar os controladores, para que você possa identificar cada gaveta.
+
+.Passos
+. Conecte os cabos de alimentação às fontes de alimentação em cada prateleira e, em seguida, conecte-os a fontes de energia em circuitos diferentes.
+. Prenda os cabos de alimentação usando o dispositivo de fixação em cada fonte de alimentação.
+. Ligue cada shelf.
+. Atribua um ID de prateleira exclusivo a cada prateleira.
++
+Não utilize o ID do shelf 00, que está atribuído às unidades internas.
+
+
+
+
+
+[[step-3-power-on-the-controllers]]
+== Passo 3: Ligue os controladores
+
+Ligue os controladores de storage.
+
+.Passos
+. Conecte seu laptop à porta do console serial para que você possa monitorar a sequência de inicialização ao ligar os controladores.
++
+.. Configure a porta de console serial do laptop para 115,200 baud com N-8-1.
++
+
+NOTE: Consulte a ajuda online do seu laptop para obter instruções sobre como configurar a porta de console serial.
+
+.. Conecte uma extremidade do cabo de console fornecido com seu sistema de storage ao seu laptop e a outra extremidade à porta serial do console no Controller A.
++
+Configure o acesso ao console do controlador B conforme necessário para verificar a inicialização em ambos os controladores.
+
+.. Conecte o laptop ao switch na sub-rede de gerenciamento.
++
+image::../media/drw_a1k_70-90_console_connection_ieops-1702.svg[Conexões do console]
+
+
+
+. Atribua um endereço TCP/IP na sub-rede de gerenciamento ao laptop.
+. Conecte os dois cabos de alimentação às fontes de alimentação do controlador em cada controlador e, em seguida, conecte-os a fontes de energia em circuitos diferentes.
++
+Cada controlador possui duas fontes de alimentação, portanto um sistema de storage tem quatro fontes de alimentação no total.
+
++
+image::../media/drw_a1k_70-90_power_source_icon_ieops-1700.svg[Diagrama de conexão de energia do AFF A90 para o NetApp Novus]
+
++
+** O sistema começa a inicializar. A inicialização inicial pode levar até oito minutos.
+** Os LEDs piscam e as ventoinhas ligam, o que indica que os controladores estão sendo ligados.
+** Os ventiladores podem fazer muito barulho quando começam a funcionar pela primeira vez, o que é normal.
+
+
+. Prenda os cabos de alimentação usando o dispositivo de fixação em cada fonte de alimentação.
+. Monitore o progresso da inicialização e quaisquer erros no console de ambos os controladores.
+
+
+
+
+[[step-4-verify-the-connections]]
+== Passo 4: verifique as conexões
+
+Após a inicialização dos controladores, verifique a rede HPS e as conexões de gerenciamento.
+
+.Passos
+. Verifique nos switches front-end se os links de rede HPS de cada controlador estão negociando a 400GbE em ambos os switches.
+. Verifique se os controladores conseguem alcançar sua rede de gerenciamento.
+
+
+
+
+[[step-5-prepare-for-the-netapp-novus-deployment]]
+== Etapa 5: prepare-se para a implantação do NetApp Novus
+
+Após ligar o sistema de storage, prepare os controladores para a implantação do NetApp Novus.
+
+.Passos
+. Acesse o BMC em cada controlador e atribua o endereço IP de gerenciamento do nó.
+. Defina as credenciais de gerenciamento do nó.
++
+A implementação do NetApp Novus espera as mesmas credenciais em todos os nós.
+
+. Verifique se o host de implantação consegue acessar as interfaces de gerenciamento de ambos os controladores.
+. Deixe as controladoras sem cluster.
++
+Não prossiga com o procedimento manual de criação de cluster para um sistema AFF A90 padrão. A implementação do Novus da NetApp cria um cluster ONTAP de dois nós para cada par de HA, cria as exportações de storage e os serviços de metadados, e registra as exportações no namespace do Novus.
+
+
+
+.Qual é o próximo passo?
+Após ligar o seu AFF A90 para o sistema de storage NetApp Novus e preparar os controladores, você implanta o NetApp Novus.

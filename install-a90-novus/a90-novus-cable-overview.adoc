@@ -1,0 +1,111 @@
+---
+permalink: install-a90-novus/a90-novus-cable-overview.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, cable, overview, cabling, hardware, switches, switchless, controllers 
+summary: Analise os switches front-end compatíveis, os tipos de cabos e as conexões da prateleira de storage NS224 para fazer o cabeamento do seu AFF A90 para o sistema de storage NetApp Novus. 
+---
+= Configurações suportadas para o seu AFF A90 para o sistema de storage NetApp Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Saiba mais sobre os componentes de hardware compatíveis e as opções de cabeamento para o AFF A90 do sistema de storage NetApp Novus, incluindo front-end switches compatíveis, gavetas de storage NS224 e os tipos de cabos necessários para a configuração correta do sistema.
+
+
+
+[[supported-aff-a90-for-netapp-novus-cabling-configuration]]
+== AFF A90 compatível com a configuração de cabeamento NetApp Novus
+
+O AFF A90 para o sistema de storage NetApp Novus é o servidor de dados ONTAP em uma implantação do Novus. A implantação requer no mínimo dois controladores, que formam um par de HA. Cada par de HA é um cluster sem switch de dois nós. Os controladores se conectam diretamente entre si para o tráfego de HA e de cluster, e se conectam por meio de dois front-end switches para o tráfego de dados. Os front-end switches são os switches leaf no lado do storage da rede de storage de alto desempenho (HPS), que transporta o tráfego de dados entre os controladores e os servidores Novus Data Director (NDD).
+
+As portas e8a (slot 8) e e11a (slot 11) em cada AFF A90 para o controlador NetApp Novus operam a 400GbE e se conectam a switches front-end separados. Cada switch front-end se conecta aos dois switches spine da rede HPS, fornecendo caminhos redundantes entre os controladores e os servidores NDD. Os switches spine se conectam aos servidores NDD por meio dos switches leaf no outro lado dos switches spine. Para ver um exemplo da arquitetura de rede HPS, consulte link:../get-started/deployment-example.html["Exemplo de uma implantação de um sistema de storage Novus"]. Para ver as etapas de conexão, consulte link:install-cable.html["Faça o cabeamento do AFF A90 para o hardware NetApp Novus para conectividade de rede"].
+
+
+NOTE: O AFF A90 para o sistema de storage NetApp Novus suporta apenas conexões de HA e cluster sem switch. Não use um switch de cluster ou HA. Sem switch se aplica somente às conexões de HA e cluster. Você ainda deve conectar cada controlador a dois switches front-end na rede HPS para o tráfego de dados.
+
+Cada par de HA do AFF A90 para o NetApp Novus também oferece suporte a um ou dois shelves de storage NS224. Você faz o cabeamento de cada controlador diretamente para os módulos NSM nos shelves, de modo que as conexões do shelf não usam um switch. Como uma opção adicional, você pode fazer o cabeamento dos controladores e dos shelves por meio de um par de switches de storage para conectar mais shelves. Os switches de storage são separados dos switches front-end.
+
+image:../media/drw_a90_novus_cable_overview_ieops-3154.svg["Exemplo de cabeamento do AFF A90 para o sistema de storage NetApp Novus, largura=1000px"]
+
+
+
+[[ndd-server-connections]]
+== Conexões do servidor NDD
+
+Os servidores NDD são cabeados separadamente dos controladores, e os cabos listados para os controladores neste tópico não se aplicam a eles. Os servidores NDD não se conectam diretamente aos controladores. Cada um dos no mínimo três servidores NDD se conecta por meio de suas duas NICs de 400GbE a dois switches leaf diferentes na rede HPS, de modo que a perda de um link ou switch não interrompa o acesso. A malha deve permitir que cada servidor NDD alcance as LIFs de dados do controlador. Os clientes então transferem dados de arquivos diretamente para os controladores, não pelos servidores NDD.
+
+Para nomes de interface do servidor NDD, portas do switch e números de peça dos cabos, use seu plano de cabeamento do local aprovado. Para obter informações sobre os requisitos do NDD, consulte a seção Novus Data Director em link:../get-started/requirements.html#novus-data-director["Requisitos da Novus"].
+
+
+
+[[ndd-server-hardware-specifications]]
+== Especificações de hardware do servidor NDD
+
+Os servidores NDD são servidores x86 de terceiros qualificados. Cada servidor NDD deve atender às seguintes especificações de hardware.
+
+[cols="1,2"]
+|===
+| Componente | Especificação 
+
+
+| CPU | Processador x86 de soquete único com 128 núcleos 
+
+
+| Memória | 1 TB de RAM 
+
+
+| Placas de interface de rede (NICs) da malha de armazenamento | Duas portas 400GbE para cada servidor NDD 
+
+
+| Persistência de metadados | Unidades NVMe locais 
+
+
+| Proteção NVMe | Espelhado (RAID1) 
+
+
+| Hardware de segurança | O Trusted Platform Module (TPM), usado para armazenar as chaves de criptografia de metadados 
+
+
+| Unidade de implantação | Três servidores NDD para cada grupo de nós 
+|===
+
+
+[[supported-hardware-components]]
+== Componentes de hardware suportados
+
+Revise os switches front-end e os tipos de cabo compatíveis com o AFF A90 para o sistema de storage NetApp Novus.
+
+[cols="2,2,3,6"]
+|===
+| *Prateleira de controladores* | *Gaveta de discos* | *Switches compatíveis* | *Cabos compatíveis* 
+
+
+ a| 
+* AFF A90 para NetApp Novus
+
+ a| 
+NS224
+ a| 
+* Switches front-end compatíveis de 100G/400G
+* Switches de storage para gavetas de storage conectadas por switch.
++
+
+NOTE: Para obter informações sobre os switches compatíveis, consulte o https://hwu.netapp.com["NetApp Hardware Universe"^].
+
+
+ a| 
+* Módulos ópticos 400GbE QSFP112 DR4 com fibra MPO-12 APC (conexões de HA)
+* Cabo de cobre de conexão direta QSFP-to-QSFP 100GbE (conexões de cluster)
+* Cabos 100GbE (conexões da gaveta de discos ao controlador)
+* Cabos 100GbE (conexões do controlador e da gaveta de discos ao switch de storage, para gavetas de storage conectadas ao switch)
+* Óticas 400GbE QSFP112 DR4 com fibra MPO-12 APC (conexões do controlador ao switch de front-end na rede HPS)
+* Cabos RJ-45 para conexões de gerenciamento
+
+
+|===
+Confirme os números de peça dos cabos para sua configuração na https://hwu.netapp.com["NetApp Hardware Universe"^].
+
+.Qual é o próximo passo?
+Após analisar a configuração do sistema e os componentes de hardware suportados, link:install-network-reqs.html["analise os requisitos de rede para o seu AFF A90 para o sistema de storage NetApp Novus"].

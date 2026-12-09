@@ -1,0 +1,44 @@
+---
+sidebar: sidebar 
+permalink: use/create-tenant-global-namespace.html 
+keywords: global namespace, tenant, Novus Data Director, onboard tenant 
+summary: Crie um namespace global para um novo tenant no Novus Data Director para que o tenant tenha seu próprio daemon, esquema e VIP e esteja pronto para ser montado. 
+---
+= Crie um namespace global para um tenant do Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Ao integrar um novo locatário, crie um namespace global para que ele seja atendido por seu próprio daemon, esquema e VIP e esteja pronto para ser montado, sem afetar outros locatários.
+
+.Sobre esta tarefa
+Cada namespace de locatário é isolado dos namespaces de outros locatários. Um locatário possui uma raiz de namespace. Não é possível criar um namespace global em um nó que já esteja atribuído a outro locatário ou implantação.
+
+.Antes de começar
+* Você precisa ter um cluster de servidores de dados ONTAP configurado com hosts NDD acessíveis via SSH.
+* Você precisa ter um tenant disponível que ainda não esteja sendo usado por uma implementação do Novus Data Director.
+* Você precisa ter o nome de usuário e a senha SSH para os hosts NDD.
+
+
+.Passos
+. Abra o Novus Data Director no Deploy Manager.
+. Selecione *Provision Novus Data Director*.
+. Na página *Configure*, selecione um tenant disponível ou selecione *Add tenant* para criar um novo.
++
+Forneça o ID do locatário ou do namespace, a taxa de transferência e o mapeamento do nó do servidor de dados do ONTAP. O nome do locatário deve ser exclusivo no cluster.
+
+. Insira a quantidade de arquivos.
+. Se o modo de rede for BGP, insira o VIP Anycast. Se o modo de rede for VLAN, insira o ID da VLAN NDD.
+. Abra a *Configuração do site* e defina o modo de rede, os grupos de nós e seus hosts NDD, o storage e o nome de usuário e a senha de SSH.
+. Selecione *Continue*.
++
+A página valida suas informações antes de prosseguir para a *Revisão*.
+
+. Na página *Review*, selecione *Provision Novus Data Director*.
+
+
+.O que vem a seguir
+Forneça o ponto de montagem ao locatário e verifique o ponto de montagem do cliente.

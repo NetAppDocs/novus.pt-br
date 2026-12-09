@@ -1,0 +1,12 @@
+---
+section: use
+title: Use o Novus
+entries:
+- title: Provisione uma implementação NDD para um tenant Novus
+  url: "/use/provision-ndd-deployment.html"
+- title: Crie um espaço de nomes global para um locatário
+  url: "/use/create-tenant-global-namespace.html"
+- title: Defina a capacidade para um namespace de locatário
+  url: "/use/set-tenant-capacity.html"
+- title: Defina a QoS para um namespace de locatário
+  url: "/use/set-tenant-qos.html"

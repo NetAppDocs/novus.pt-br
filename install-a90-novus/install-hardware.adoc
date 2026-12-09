@@ -1,0 +1,80 @@
+---
+permalink: install-a90-novus/install-hardware.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, install hardware, cabinet, rack, front-end switches, 100G, 400G 
+summary: Instale os dois switches front-end, depois instale os kits de trilhos e instale e fixe o AFF A90 para o sistema de storage NetApp Novus e quaisquer shelves de storage NS224 em um gabinete ou rack. 
+---
+= Instale os switches front-end e o AFF A90 para o hardware NetApp Novus em um gabinete ou rack
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Depois de se preparar para instalar o seu sistema de storage AFF A90 for NetApp Novus, instale os dois switches front-end e o hardware do sistema. Primeiro, instale os switches front-end. Em seguida, instale os kits de trilhos e instale e fixe sua plataforma e todos os compartimentos de storage NS224 em um gabinete ou rack.
+
+O AFF A90 para o sistema de storage NetApp Novus suporta quaisquer switches front-end 100G/400G compatíveis. As etapas para os switches front-end são genéricas. Para detalhes específicos do modelo, consulte a documentação do fornecedor do seu switch.
+
+
+CAUTION: Use sempre uma pulseira antiestática aterrada, conectada a um ponto de aterramento verificado, durante os procedimentos de instalação e manutenção. A não observância das precauções adequadas contra ESD pode causar danos permanentes aos controladores, às shelves de storage e aos switches de rede.
+
+
+NOTE: O sistema de storage AFF A90 para o NetApp Novus é compatível apenas com conexões de cluster e HA sem switch. Você não instala switches de cluster ou de HA. O tráfego de dados na rede HPS (high-performance storage) requer dois switches front-end, e cada controladora se conecta a ambos. Você instala os dois switches front-end apenas uma vez. Repita a instalação do sistema de storage e do shelf para cada par de HA.
+
+.Antes de começar
+* Certifique-se de ter dois switches front-end 100G/400G compatíveis que suportem RoCEv2. Consulte  https://hwu.netapp.com["Hardware Universe"^] para obter informações de compatibilidade.
+* Certifique-se de que você tem as instruções incluídas com os kits de trilhos para os switches front-end, o sistema de storage e as prateleiras de storage.
+* Certifique-se de que você possui os seguintes componentes para os front-end switches:
++
+** O kit de trilhos fornecido pelo fornecedor do switch para instalar cada switch em um gabinete NetApp.
+** Para cada switch, oito parafusos 10-32 ou 12-24 e porcas de fixação para montar os suportes e os trilhos deslizantes nos postes dianteiro e traseiro do gabinete.
+** Dois cabos jumper de alimentação para cada switch. Os cabos jumper não estão incluídos no kit do painel de passagem. Entre em contato com NetApp para pedir os cabos jumper corretos caso eles não sejam enviados com seus switches.
+** Se os seus switches exigirem um kit de painel de passagem, o kit disponível na NetApp (número de peça X8784-R6). O kit contém um painel cego de passagem, quatro parafusos 10-32 x .75 e quatro porcas de fixação 10-32.
+
+
+* Esteja ciente dos riscos de segurança associados ao peso dos front-end switches, do sistema de storage e das prateleiras de armazenamento.
+* Entenda que o fluxo de ar através do sistema de storage entra pela frente, onde o painel está instalado, e sai pela parte traseira, onde as portas estão localizadas.
+* Certifique-se de que o gabinete ou rack seja um gabinete ou rack padrão de 19 polegadas com quatro postes. Não há opção de montagem com dois postes.
+
+
+.Passos
+. Se os dois switches front-end ainda não estiverem instalados, instale-os no gabinete ou rack. Para obter instruções específicas do modelo, consulte o guia de instalação de hardware do fornecedor do seu switch.
++
+.. Determine a localização vertical dos dois switches no gabinete ou rack. Monte os switches em locais que proporcionem acesso eficiente aos controladores e às gavetas, como nas fileiras do meio.
+.. Se os seus switches exigirem um kit de painel de passagem, instale o painel cego de passagem:
++
+... Instale duas porcas de fixação em cada lado nos orifícios quadrados apropriados para os trilhos frontais do gabinete.
+... Centralize o painel verticalmente para evitar que ele invada o espaço em rack adjacente e, em seguida, aperte os parafusos.
+... Passe os conectores fêmea de ambos os cabos de ligação pela parte traseira do painel através do conjunto da escova.
+
+
+.. Instale os suportes de montagem em rack e os trilhos deslizantes para cada switch, usando o kit de trilhos e as instruções do fornecedor do switch. Use parafusos com o tipo de rosca correspondente e aperte-os primeiro com os dedos.
+.. Instale cada switch no gabinete ou rack. Esta etapa requer duas pessoas: uma para segurar o switch pela frente e outra para guiá-lo até os trilhos deslizantes traseiros.
++
+
+NOTE: Se o fluxo de ar dos seus switches estiver configurado para entrada de ar pelo lado das portas, instale-os com as portas de rede voltadas para a frente do gabinete e as ventoinhas de exaustão voltadas para a parte traseira. Nessa configuração, use cabos com comprimento suficiente para ir das portas de rede na frente do gabinete até as portas de storage na parte traseira do gabinete.
+
+.. Aperte completamente os parafusos traseiros e, em seguida, aperte completamente os parafusos dianteiros nos postes do gabinete.
+.. Conecte os cabos de ligação às entradas de energia de cada switch e, em seguida, conecte a outra extremidade de cada cabo à tomada da PDU disponível mais próxima. Para manter a redundância, conecte os dois cabos de cada switch a PDUs diferentes.
+.. Conecte a porta de gerenciamento de cada switch a um switch de gerenciamento (se encomendado) ou diretamente à sua rede de gerenciamento. Se você instalou um painel de passagem, passe cada cabo de gerenciamento através do painel.
+
+
+. Se você conectar as prateleiras de storage por meio de switches de storage, instale os dois switches de storage no gabinete ou rack próximo às prateleiras de storage, seguindo as instruções do fornecedor do switch. Conecte os cabos de alimentação e gerenciamento da mesma forma que para os switches de front-end.
+. Instale os kits de trilhos para o seu sistema de storage e para cada prateleira de storage NS224, usando as instruções incluídas nos kits.
+. Instale e fixe seu sistema de storage no armário ou no rack:
++
+.. Posicione o sistema de storage nos trilhos no meio do armário ou rack e, em seguida, apoie o sistema de storage pela parte inferior e deslize-o até encaixá-lo no lugar.
+.. Certifique-se de que os pinos-guia do gabinete ou rack estejam firmemente encaixados nas ranhuras-guia do chassi.
+.. Fixe o sistema de storage ao armário ou ao rack usando os parafusos de montagem incluídos.
+
+
+. Se a sua configuração incluir prateleiras de armazenamento NS224, deslize cada prateleira sobre os trilhos instalados e, em seguida, fixe-a ao gabinete ou rack usando os parafusos de montagem incluídos no kit de trilhos.
+. Fixe o painel à parte frontal do sistema de storage.
+. Fixe os dispositivos de gerenciamento de cabos na parte traseira do sistema de storage.
++
+image::../media/drw_affa1k_install_cable_mgmt_ieops-1697.svg[Instale o dispositivo de gerenciamento de cabos]
+
+
+
+.Qual é o próximo passo?
+Depois de instalar os switches front-end e o hardware do seu AFF A90 para o sistema NetApp Novus, você link:a90-novus-cable-overview.html["Verifique a configuração de cabeamento compatível para o seu AFF A90 para o sistema de storage NetApp Novus"].

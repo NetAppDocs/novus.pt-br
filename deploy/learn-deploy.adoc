@@ -1,0 +1,143 @@
+---
+sidebar: sidebar 
+permalink: deploy/learn-deploy.html 
+keywords: novus deploy manager, deploy manager, novus, deployment, ndd, novus data director 
+summary: Você pode implantar o Novus usando o Novus Deploy Manager, um utilitário baseado na Web que ajuda a automatizar a instalação e a configuração do sistema de storage. Antes de tentar uma implantação, você deve entender o utilitário e preparar as configurações necessárias de hardware, rede e servidor. 
+---
+= Saiba mais sobre como implementar o Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Você pode implantar o Novus usando o Novus Deploy Manager, um utilitário baseado na Web que ajuda a automatizar a instalação e a configuração do sistema de storage. Antes de tentar uma implantação, você deve entender o utilitário e preparar as configurações necessárias de hardware, rede e servidor.
+
+
+
+[[overview-of-novus-deploy-manager]]
+== Visão geral do Novus Deploy Manager
+
+O Deploy Manager configura e instala um sistema de storage Novus em duas etapas que você precisa executar sequencialmente. Na primeira etapa, ele forma o AFF A90 para os clusters Novus e provisiona storage para cada tenant. Esses sistemas executam uma versão especial do ONTAP otimizada para o Novus e armazenam os dados do tenant. Você configura cada cluster em um assistente ou carrega as definições em um arquivo JSON ou CSV. Na segunda etapa, o Deploy Manager instala o software necessário nos servidores NDD e os conecta ao storage do ONTAP. Os servidores NDD gerenciam os metadados e apresentam o namespace global de cada tenant aos clientes de storage NFS.
+
+A segunda etapa usa os volumes criados na primeira etapa, portanto a primeira etapa deve ser concluída com sucesso antes de você iniciar a segunda. Após a implantação inicial, você pode adicionar locatários a um cluster existente sem repetir as etapas iniciais no nível do cluster. A tabela a seguir fornece um resumo do que o Deploy Manager configura durante uma implantação.
+
+[cols="1,3"]
+|===
+| Camada ou componente do Novus | O que o Deploy Manager configura 
+
+
+| O AFF A90 para clusters Novus | Cada par de HA é transformado em um cluster ONTAP de dois nós, com agregados, uma rede de gerenciamento de cluster, DNS, NTP e licenças. 
+
+
+| Armazenamento de tenant no Novus A90 | Para cada locatário, existe uma máquina virtual de storage (SVM) com serviço NFS, interfaces de rede de dados, políticas de exportação e políticas de QoS que garantem a taxa de transferência contratada. Os FlexVol volumes são alocados com base na capacidade e na taxa de transferência do locatário. 
+
+
+| Novus Data Directors | O software NDD, o armazenamento para o serviço de metadados e a rede eBGP e VLAN estão configurados em cada host. O modo de rede é um dos seguintes: rede de host com BGP, VLAN ou VLAN com BGP. Nem todas as implementações têm eBGP e VLAN configurados ao mesmo tempo. 
+
+
+| Namespaces do locatário | Um namespace é criado para cada tenant (mapeamento um para um) e os clientes o montam usando NFSv4.1. Um IP virtual é usado somente quando o modo de rede inclui BGP. Na VLAN com modo BGP, os tenants podem compartilhar o endereço IP. O Deploy Manager atribui a porta NFS começando com 2049; o operador não fornece a porta. 
+|===
+O Deploy Manager valida os endereços, os números de série e a capacidade. Ele rejeita combinações de configuração que não funcionarão e calcula o número e o tamanho dos volumes FlexVol e os valores de QoS com base no contrato de cada locatário. Para o AFF A90 para clusters Novus, você pode executar opcionalmente um _dry run_ que valida a implantação sem fazer nenhuma alteração. Cada etapa verifica o estado atual antes de fazer uma alteração, para que você possa repetir uma execução que foi interrompida depois que corrigir a causa do erro.
+
+
+
+[[preparing-to-deploy-novus]]
+== Preparando-se para implantar o Novus
+
+É necessário preparar o ambiente antes de iniciar a implantação. Isso inclui garantir que o hardware, a rede, os servidores e os arquivos necessários estejam prontos. O Deploy Manager configura o AFF A90 para clusters Novus e o software NDD, mas não pode executar ações de pré-requisito, como preparar o sistema operacional do host nos servidores NDD ou configurar os switches de rede.
+
+
+
+[[deployment-host]]
+=== Host de implantação
+
+O Deploy Manager é executado em um host Linux que deve ser capaz de acessar todos os sistemas que implanta. O host possui os seguintes requisitos ou características:
+
+* O Ubuntu 24.04 LTS.
+* O instalador é executado com acesso à raiz.
+* Um daemon Docker em execução e o comando Docker Compose v2 (`docker compose`). O instalador não instala o Docker.
+* Os comandos `openssl`, `python3` e `systemctl` e os pacotes de suporte.
+* As portas TCP disponíveis são 5011 para a interface do navegador e 5012 para a API REST.
+* Acesso de rede ao endereço de gerenciamento de cada nó AFF A90 para Novus e de cada servidor NDD.
+* O pacote mais recente do Deploy Manager copiado para o host, como `NetApp_Novus_Deploy_Automation_1.0.0_linux_x64.tar.gz.
+
+
+O Deploy Manager usa um certificado autoassinado, portanto seu navegador exibe um aviso na primeira vez que você se conecta. Você pode instalar seu próprio certificado, se necessário.
+
+
+
+[[netapp-aff-a90-for-novus-hardware]]
+=== NetApp AFF A90 para o hardware Novus
+
+Você precisa concluir a instalação física do equipamento antes de tentar implantá-lo. Isso inclui:
+
+* Instale em rack, conecte os cabos e ligue a alimentação em cada AFF A90 do nó Novus. Conecte os cabos de alimentação, dados e gerenciamento (BMC) conforme planejado.
+* Atribua a cada nó um endereço IP de gerenciamento por meio de seu BMC, e use as mesmas credenciais de gerenciamento em todos os nós.
+* Anote o número de série do hardware de cada nó. O Deploy Manager usa os números de série para identificar os nós em cada par de HA.
+* Deixe os nós sem cluster. O Deploy Manager cria os clusters.
+* Use apenas unidades internas, todas do mesmo tamanho, em uma configuração totalmente preenchida (48 unidades) ou parcialmente preenchida (24 unidades).
+* Não agregue as duas portas front-end em cada nó.
+
+
+
+
+[[ndd-servers]]
+=== Servidores NDD
+
+Prepare pelo menos três servidores NDD físicos da seguinte forma:
+
+* Instale o Red Hat Enterprise Linux (RHEL) 9.8 ou posterior com NFS v4 em todos os servidores.
+* Configure as portas de rede em cada servidor. O Deploy Manager não instala nem configura o sistema operacional.
+* Forneça acesso à raiz ou uma conta que possa executar `dnf` e gerenciar o LVM sem solicitação de senha.
+* Certifique-se de que os servidores estejam acessíveis via SSH a partir do host de implantação.
+* Identifique duas unidades não utilizadas em cada servidor; o Deploy Manager apaga as unidades que você selecionar.
+* Coloque os arquivos RPM do NDD em um diretório no host de implantação. Use os RPMs para RHEL 9, não um `.tar.gz` arquivo ou `.deb` arquivos separados.
+
+
+
+
+[[network]]
+=== Rede
+
+Escolha o modo de rede, que deve ser um dos seguintes: rede de host com BGP, VLAN ou VLAN com BGP. Antes de implantar o Novus, configure a rede da seguinte forma:
+
+* Configure a rede front-end de acordo com as diretrizes da NetApp, com portas disponíveis para o AFF A90 para nós Novus e servidores NDD.
+* Configure o peering eBGP no switch através de links ponto a ponto, um link para cada servidor NDD. A implantação não configura o switch, portanto o peering já deve estar ativo.
+* Atribua a cada locatário um ID de VLAN exclusivo. Os locatários podem compartilhar um endereço IP virtual se cada um usar uma porta NFS diferente.
+* Mantenha a rede de gerenciamento separada da rede de dados.
+* Abra as portas TCP 2049, 50051 e 1186 para os servidores NDD. Permita o TCP 2049 de cada servidor NDD para o AFF A90 nas interfaces de rede de dados Novus.
+
+
+
+
+[[summary-of-required-information]]
+== Resumo das informações necessárias
+
+Certifique-se de reunir todas as informações de configuração necessárias antes de iniciar a implantação. A tabela a seguir resume o que você precisará.
+
+
+TIP: O Deploy Manager solicita as senhas, portanto não as armazene nos arquivos de configuração.
+
+[cols="2,3"]
+|===
+| Item | Detalhes 
+
+
+| Arquivo de licença do ONTAP | Necessário para um novo AFF A90 para o cluster Novus. Copie o arquivo para o host de implantação. 
+
+
+| Informações do cluster Novus para o AFF A90 | Nome do cluster, endereços IP de gerenciamento de nós e números de série, endereço IP de gerenciamento do cluster, máscara de rede e gateway, domínio e servidores DNS, servidores NTP e a máscara de rede e gateway da rede de dados. Para um novo cluster, a conta de administrador do ONTAP deve ser `admin`. 
+
+
+| Informações do locatário | Para cada locatário, o nome, o nome da VM de storage, o ID da VLAN, o endereço IP virtual, os endereços IP da rede de dados, as portas de dados, a taxa de transferência de leitura e gravação e a capacidade. O tamanho mínimo de cada volume FlexVol é de 100 GB. 
+
+
+| Informações do servidor NDD | O endereço IP de gerenciamento de cada servidor, o usuário SSH, o nome da interface de rede principal, os endereços /31 locais e do switch, os números de série das unidades, a memória e o número de vCPUs. 
+
+
+| Informações de eBGP | O número do sistema autônomo (ASN) dos servidores NDD e do switch. 
+
+
+| Senhas | A senha de administrador do ONTAP e a senha SSH para os servidores NDD. Cada uma deve ter pelo menos oito caracteres. 
+|===

@@ -1,0 +1,109 @@
+---
+sidebar: sidebar 
+permalink: deploy/deploy-config-ndd.html 
+keywords: novus, deploy manager, ndd, novus data director, provision, tenants, namespace, site configuration, ebgp, vlan 
+summary: 'Você usa o Novus Deploy Manager para instalar o software Novus Data Director (NDD) em seus servidores NDD, configurar os tenants e conectar os servidores ao AFF A90 para armazenamento Novus. Quando a implantação for concluída, cada tenant terá um namespace que os clientes de armazenamento poderão montar usando NFS v4.' 
+---
+= Implante o software Novus Data Director
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Você usa o Novus Deploy Manager para instalar o software Novus Data Director (NDD) em seus servidores NDD, configurar os tenants e conectar os servidores ao AFF A90 para armazenamento Novus. Quando a implantação for concluída, cada tenant terá um namespace que os clientes de armazenamento poderão montar usando NFS v4.
+
+.Sobre esta tarefa
+O Deploy Manager executa as seguintes tarefas:
+
+* Instala o software NDD em cada servidor NDD
+* Prepara o armazenamento para o serviço de metadados em cada servidor
+* Configura a rede eBGP e VLAN em cada servidor
+* Conecta os servidores NDD (a camada de metadados) ao AFF A90 para os volumes Novus (a camada de dados)
+* Provisiona um espaço de nomes para cada locatário
+* A implantação apaga as unidades que você selecionar em cada servidor NDD. Selecione apenas unidades não utilizadas.
+* Você só pode editar os detalhes de uma implantação enquanto ela não estiver concluída e não estiver em execução.
+* Se uma implantação falhar, corrija a causa e execute-a novamente. As etapas já concluídas não serão repetidas.
+
+
+.Antes de começar
+Certifique-se de ter concluído a preparação em xref:./learn-deploy.adoc[Saiba mais sobre como implementar o Novus] para os servidores NDD, a rede e as informações do site. Além disso, você precisará do seguinte:
+
+* Os servidores NDD devem executar o RHEL 9.8 ou posterior com NFS v4.
+* O Deploy Manager está instalado e em execução. Consulte xref:./deploy-install.adoc[Instale e inicie o Novus Deploy Manager].
+* Pelo menos um AFF A90 para o cluster Novus em estado pronto. Consulte xref:./deploy-config-ods.adoc[Configure um AFF A90 para o cluster de servidores de dados Novus ONTAP] para obter mais informações.
+* Há AFF A90 para nós Novus não atribuídos suficientes para atender à meta de throughput de cada locatário. Cada AFF A90 para nó Novus fornece até 50 GBps, e um nó atribuído a um locatário não pode ser usado por outro.
+* Para cada locatário, três servidores NDD: um primário e duas réplicas. Observe o endereço IP de gerenciamento de cada servidor. O Deploy Manager usa esses três endereços para provisionar o locatário.
+* Um nome de locatário e endereços IP que ainda não estejam sendo usados no Deploy Manager. Um nome ou endereço IP duplicado é rejeitado.
+* O nome de usuário e a senha SSH para os servidores NDD.
+* Para cada locatário, a taxa de transferência alvo em GBps.
+* Opcional: até três endereços IP de cliente para cada locatário. O Deploy Manager mantém esses endereços apenas para referência.
+
+
+.Passos
+. Em um navegador, acesse o Deploy Manager e faça login:
++
+`\https://<host_name_or_ip>:5011`
+
+. No painel esquerdo, selecione *Novus Data Directors*.
+. No lado direito da página, selecione *Provision Novus Data Director*.
+. Adicione os locatários que você deseja implantar.
+. Insira a configuração do site para os servidores NDD.
++
+Use as informações que você coletou em xref:./learn-deploy.adoc[Saiba mais sobre como implementar o Novus], incluindo os endereços do servidor, o usuário SSH, as unidades, as interfaces de rede e as configurações de eBGP.
+
+. Ao lado do primeiro locatário, selecione *Adicionar detalhes*.
+. Forneça os detalhes do locatário:
++
+[cols="1,3"]
+|===
+| Item | O que você fornece 
+
+
+| Nome | O nome do locatário. 
+
+
+| Endereços de gerenciamento | Os endereços IP de gerenciamento do servidor primário, da réplica 1 e da réplica 2. O servidor primário é o primeiro dos três. 
+
+
+| Endereços voltados ao cliente | Os endereços IP voltados para o cliente do servidor primário, da réplica 1 e da réplica 2. 
+
+
+| Credenciais SSH | O nome de usuário e a senha SSH para os servidores NDD. 
+
+
+| Meta de throughput | A taxa de transferência alvo em GBps. A meta determina quantos nós AFF A90 for Novus o Deploy Manager reserva para o locatário. 
+
+
+| O AFF A90 para reservas de nós Novus | O AFF A90 para nós Novus que atendem ao locatário. Nós que outro locatário já usa não são oferecidos. 
+|===
++
+
+NOTE: A taxa de transferência reserva o AFF A90 para os nós Novus em até 50 GBps para cada nó. O Deploy Manager rejeita um tenant quando não há nós livres suficientes para atingir a meta.
+
+. Selecione *Salvar*.
+. Repita as etapas 6 a 9 para cada locatário adicional.
+. Analise a configuração do site e os detalhes de cada locatário.
++
+Para alterar um valor, selecione *Editar detalhes*.
+
+. Selecione *Deploy*.
+. Acompanhe o progresso na janela de implantação.
++
+A janela lista cada etapa à medida que ela é executada.
+
+. Quando a implantação terminar, verifique o resultado.
++
+Após a conclusão bem-sucedida, a janela de implantação fecha automaticamente e cada locatário aparece na tabela de inventário na página *Novus Data Directors* com o status *Pronto*.
+
++
+Se a implantação falhar, o status será *Failed* e a janela de progresso mostrará a etapa que falhou. Corrija o problema e execute a implantação novamente.
+
+. Opcional: confirme se um cliente consegue acessar o namespace. Em um cliente de armazenamento, monte o namespace usando o endereço IP virtual do tenant e, em seguida, grave um arquivo nele:
++
+`mount -t nfs4 -o proto=tcp,minorversion=1 <tenant_vip>:/ /mnt/<tenant>`
+
+
+
+.O que vem a seguir
+Depois que os tenants estiverem no status _Ready_, confirme se o cluster está saudável e se os clientes podem gravar no namespace.

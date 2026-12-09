@@ -1,0 +1,63 @@
+---
+sidebar: sidebar 
+permalink: use/provision-ndd-deployment.html 
+keywords: novus, deploy manager, tenant, novus data director, ndd, provision, delete, provision 
+summary: Provisione uma implantação do Novus Data Director para um locatário, reserve os nós AFF A90 para a taxa de transferência necessária e exclua a implantação quando não precisar mais dela. 
+---
+= Provisione uma implementação do Novus Data Director para um locatário
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Provisione uma implantação do Novus Data Director (NDD) e dedique o AFF A90 para os nós do NetApp Novus a um locatário para que ele obtenha a taxa de transferência de que precisa.
+
+O provisionamento de uma implantação NDD reserva o AFF A90 para os nós Novus da NetApp para o locatário. A taxa de transferência que você insere determina quantos nós são necessários, até um máximo de 50 GBps por nó.
+
+.Antes de começar
+* Você está conectado ao Novus Deploy Manager.
+* Pelo menos uma implantação do AFF A90 para NetApp Novus foi concluída com sucesso. Veja link:../administer/manage-a90-systems.html["Gerencie o AFF A90 para os sistemas NetApp Novus"].
+* Você precisa ter nós NDD livres suficientes para a taxa de transferência de que precisa. Um nó atribuído a outro locatário não pode ser usado.
+* Os três hosts NDD, um primário e duas réplicas, devem ser acessíveis via SSH a partir do servidor de console.
+* O pacote NDD deve estar disponível para instalação nos hosts.
+
+
+.Passos
+. Abra o *Novus Data Director*.
+. Selecione *Provision Novus Data Director*.
+. Insira o nome do locatário e as informações necessárias e, em seguida, selecione *Salvar*.
++
+** O provisionamento utiliza os três IPs de gerenciamento. Opcionalmente, você pode inserir até três IPs de cliente. Os IPs de cliente são mantidos apenas para referência.
+
+
+. Selecione o AFF A90 para os clusters NetApp Novus e, em seguida, selecione os nós.
++
+A taxa de transferência que você inseriu define quantos nós são necessários. Nós que já estão atribuídos a outro locatário não são oferecidos.
+
+. Valide suas entradas.
++
+Não é possível usar um nome de locatário duplicado, um endereço IP duplicado, uma contagem de nós incorreta ou um nó que já esteja reservado.
+
+. Revise suas informações e, em seguida, envie-as.
+
+
+.Resultado
+Quando o provisionamento terminar, a implantação exibirá uma etiqueta de status verde e uma lista de etapas concluídas. Se o provisionamento falhar, o status será *Failed* e a caixa de diálogo de progresso mostrará a etapa que falhou.
+
+
+
+[[delete-an-ndd-deployment]]
+== Excluir uma implantação do NDD
+
+A exclusão de uma implantação do NDD libera os nós que estavam dedicados ao locatário. Não há uma etapa separada que apenas desanexa os nós.
+
+
+NOTE: Após a conclusão de uma implantação, não é possível alterar o tenant. Delete remove apenas o registro do Novus Deploy Manager. O NDD permanece instalado nos três hosts.
+
+.Passos
+. Abra o *Novus Data Director*.
+. Selecione a implantação que deseja excluir.
+. Selecione *Delete*.
+

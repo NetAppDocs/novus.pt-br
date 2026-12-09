@@ -1,0 +1,143 @@
+---
+permalink: install-a90-novus/install-prepare.html 
+sidebar: sidebar 
+keywords: aff a90 for netapp novus, novus, prepare installation 
+summary: Prepare o local, desembale e verifique as caixas em relação à lista de remessa e registre seu sistema de storage AFF A90 for NetApp Novus para acessar os benefícios de suporte. 
+---
+= Prepare-se para instalar um AFF A90 para o sistema de storage NetApp Novus
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Prepare-se para instalar o seu AFF A90 para o sistema de storage NetApp Novus, preparando o local, desembalando as caixas e comparando o conteúdo das caixas com a nota fiscal, e registrando o sistema para acessar os benefícios de suporte.
+
+
+
+[[step-1-prepare-the-site]]
+== Etapa 1: preparar o local
+
+Para instalar seu sistema de storage, confirme se o local e o gabinete ou rack que você planeja usar atendem às especificações da sua configuração.
+
+.Passos
+. Use  https://hwu.netapp.com["NetApp Hardware Universe"^] para confirmar se o seu local atende aos requisitos ambientais e elétricos para o seu sistema de storage.
+. Certifique-se de ter espaço adequado no gabinete ou no rack para o seu sistema de storage, quaisquer shelves de storage e os front-end switches:
++
+** 4U para o sistema de storage (um par de HA)
+** 2U para cada prateleira de armazenamento NS224 (uma ou duas prateleiras)
+** Espaço para os dois switches front-end
+** Espaço para os dois switches de storage, caso você conecte as shelves de storage por meio dos switches de storage
++
+
+NOTE: O sistema de storage requer um armário ou rack padrão de 19 polegadas e quatro postes.
+
+
+
+. Planeje o comprimento dos cabos, o acesso de gerenciamento e os endereços IP, VLANs e rotas para sua rede antes da chegada do equipamento. Para obter mais informações, consulte link:install-network-reqs.html["Requisitos de rede para o seu AFF A90 para o sistema de storage NetApp Novus"].
+. Certifique-se de que os dois switches front-end 100G/400G compatíveis com seu sistema de storage estejam disponíveis para instalação.
++
+O sistema de storage suporta qualquer switch front-end compatível de 100G/400G. Consulte  https://docs.netapp.com/us-en/ontap-systems-switches/index.html["Documentação do switch"^] e link:https://hwu.netapp.com["NetApp Hardware Universe"^] para obter informações sobre compatibilidade.
+
+
+
+
+
+[[step-2-unpack-the-boxes]]
+== Passo 2: desembale as caixas
+
+Após confirmar que o local e o armário ou rack que você pretende usar para o seu sistema de storage atendem às especificações exigidas, desembalhe todas as caixas e compare o conteúdo com os itens da nota de entrega.
+
+.Passos
+. Abra cuidadosamente todas as caixas e disponha o conteúdo de forma organizada.
+. Compare o conteúdo que você desembalou com a lista na nota de embalagem.
++
+
+NOTE: Você pode obter sua lista de embalagem ao escanear o código QR na lateral da caixa de envio.
+
++
+Os seguintes itens são alguns dos conteúdos que você pode ver nas caixas.
+
++
+[cols="12,9,4"]
+|===
+
+
+| *Hardware* | *Cabos* |  
+
+
+ a| 
+** Painel
+** Dispositivo de gerenciamento de cabos
+** Sistema de storage
+** Gavetas de storage NS224 (opcional)
+** Switches de storage para gavetas de storage conectadas por switch (opcional)
+** Kits de trilhos com instruções (opcional)
+
+ a| 
+** Cabos Ethernet de gerenciamento (cabos RJ-45)
+** Cabos de rede
+** Cabos 100GbE para conexões de switch de storage (opcional)
+** Cabos de alimentação
+** Cabo de console serial USB-C
+
+|  
+|===
+. Confirme se tudo nas caixas corresponde à lista na nota de embalagem. Se houver alguma discrepância, anote-a para as devidas providências.
+
+
+
+
+[[step-3-register-your-storage-system]]
+== Etapa 3: registre seu sistema de storage
+
+Após confirmar que seu local atende às especificações do seu sistema de storage e verificar se você tem todas as peças que encomendou, registre seu sistema de storage.
+
+.Passos
+. Localize os números de série do sistema (SSN) de cada controlador que você está instalando.
++
+Você pode encontrar os números de série nos seguintes locais:
+
++
+** Na nota de embalagem
+** No seu e-mail de confirmação
+** Em cada módulo de gerenciamento do sistema de cada controlador
++
+image::../media/drw_ssn_label.svg[Exemplo do número de série do sistema mostrando a localização do número]
+
+
+
+. Acesse o http://mysupport.netapp.com/["NetApp site de suporte"^].
+. Determine se você precisa registrar seu sistema de storage:
++
+[cols="1a,2a"]
+|===
+| Se você é um(a)... | Siga estes passos... 
+
+
+ a| 
+Cliente existente NetApp
+ a| 
+.. Faça login com seu nome de usuário e senha.
+.. Selecione *Systems* > *My Systems*.
+.. Confirme se os novos números de série estão listados.
+.. Caso eles não estejam listados, siga as instruções para novos clientes da NetApp.
+
+
+
+
+ a| 
+Novo NetApp cliente
+ a| 
+.. Selecione *Cadastre-se agora* e crie uma conta.
+.. Selecione *Systems* > *Register Systems*.
+.. Insira os números de série do sistema de storage e os detalhes solicitados.
+
+
+Após a aprovação do seu cadastro, você poderá baixar qualquer software necessário. O processo de aprovação pode levar até 24 horas.
+
+|===
+
+
+.Qual é o próximo passo?
+Depois de se preparar para instalar o seu AFF A90 para o hardware Novus da NetApp, você link:install-hardware.html["Instale os switches front-end e o AFF A90 para o hardware Novus da NetApp em um gabinete ou rack"].

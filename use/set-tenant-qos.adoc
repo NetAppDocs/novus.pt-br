@@ -1,0 +1,38 @@
+---
+sidebar: sidebar 
+permalink: use/set-tenant-qos.html 
+keywords: QoS, read throughput, write throughput, tenant, Deploy Manager 
+summary: Defina a taxa de transferência de leitura e gravação para um namespace de locatário ao adicionar o locatário no Deploy Manager, para que o locatário obtenha o desempenho que você aloca. 
+---
+= Defina o QoS para um namespace de locatário do Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Se você precisar garantir o desempenho de um locatário existente, defina a taxa de transferência de leitura e gravação, que é a qualidade do serviço (QoS), para o namespace do locatário.
+
+.Sobre esta tarefa
+Um locatário corresponde a um namespace. As configurações de QoS para o namespace são os valores de *Taxa de transferência de leitura* e *Taxa de transferência de gravação* em *Detalhes do locatário*.
+
+O Novus Deploy Manager define um limite máximo compartilhado de QoS na SVM do locatário e um limite mínimo de QoS em cada volume FlexVol.
+
+Um nó pode atingir uma taxa de transferência de leitura de até 50 GB/s e uma taxa de transferência de gravação de até 15 GB/s. Por exemplo, se você selecionar ambos os nós, o cluster apresentará uma taxa de transferência de leitura de 100 GB/s e uma taxa de transferência de gravação de 30 GB/s.
+
+.Passos
+. Abra o Novus Deploy Manager.
+. Na página *Configurar*, em *Locatários*, selecione *Adicionar detalhes*.
++
+Selecione primeiro *Adicionar locatário* se o namespace for para um novo locatário.
+
+. Em *Detalhes do locatário*, em *Namespace*, selecione *Criar novo locatário ODS*.
+. Selecione o cluster do servidor de dados do ONTAP e os nós.
+. Insira os valores de *Read throughput (GBps)* e *Write throughput (GBps)*.
+. Insira o nome da SVM, as portas de dados, a sub-rede, o gateway e os endereços LIF.
+. Selecione *Salvar*.
+
+
+.Resultado
+O Deploy Manager define um limite máximo compartilhado de QoS na SVM do locatário e um limite mínimo de QoS em cada FlexVol volume.

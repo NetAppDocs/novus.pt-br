@@ -1,0 +1,26 @@
+---
+sidebar: sidebar 
+permalink: use/set-tenant-capacity.html 
+keywords: tenant capacity, namespace capacity, ODS tenant, Deploy Manager 
+summary: Defina a capacidade de um namespace do locatário ao adicionar o locatário no Deploy Manager para que ele tenha uma alocação de armazenamento definida. 
+---
+= Defina a capacidade para um namespace de locatário Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Defina a capacidade do namespace de um locatário para controlar a quantidade de armazenamento que ele pode consumir.
+
+.Sobre esta tarefa
+Um locatário corresponde a um namespace. A capacidade que você inserir se aplica a todo o namespace do locatário.
+
+.Passos
+. Abra o Novus Deploy Manager.
+. Na página *Configurar*, em *Locatários*, selecione *Adicionar detalhes*.
+. Em *Detalhes do locatário*, em *Namespace*, selecione *Criar novo locatário ODS*.
+. Selecione o cluster do servidor de dados do ONTAP e os nós.
+. Insira a *Capacidade (TiB)* para o locatário.
+

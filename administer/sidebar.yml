@@ -1,0 +1,24 @@
+---
+section: administer
+title: Administrar
+entries:
+- title: Gerencie e monitore locatários
+  entries:
+  - title: Gerenciar namespaces de locatários
+    url: "/administer/manage-tenant-namespaces.html"
+  - title: Monitorar namespaces de locatários
+    url: "/administer/monitor-tenant-namespaces.html"
+  - title: Veja as implantações de tenants do Novus e seus nós de servidor de dados
+    url: "/administer/view-tenant-deployments.html"
+- title: Adicionar um grupo de nós do Novus Data Director
+  url: "/administer/add-ndd-node-group.html"
+- title: Visualizar e remover nós do Novus Data Director
+  url: "/administer/manage-ndd-nodes.html"
+- title: Gerencie o AFF A90 para os sistemas NetApp Novus
+  url: "/administer/manage-a90-systems.html"
+- title: Atualizar
+  entries:
+  - title: Atualizar o software ONTAP
+    url: "/administer/upgrade-ontap.html"
+  - title: Atualizar o software NDD
+    url: "/administer/upgrade-ndd.html"

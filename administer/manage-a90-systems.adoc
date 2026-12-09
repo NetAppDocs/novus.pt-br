@@ -1,0 +1,94 @@
+---
+sidebar: sidebar 
+permalink: administer/manage-a90-systems.html 
+keywords: novus, deploy manager, aff a90, ontap data server, add, view, remove, inventory 
+summary: Use o Novus Deploy Manager para adicionar, visualizar e remover o AFF A90 para sistemas Novus da NetApp, para que você possa expandir e manter a capacidade de storage e o desempenho de um cluster Novus. 
+---
+= Gerencie o AFF A90 para os sistemas NetApp Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Visualize, adicione ou remova o AFF A90 para sistemas Novus da NetApp no Novus Deploy Manager para expandir e manter a capacidade de storage e o desempenho de um cluster Novus.
+
+.Antes de começar
+* Você está conectado ao Novus Deploy Manager.
+* O cluster Novus já está em execução.
+
+
+
+
+[[view-aff-a90-for-netapp-novus-systems]]
+== Veja o AFF A90 para sistemas NetApp Novus
+
+Visualize os sistemas implantados em seu cluster Novus e a configuração salva para cada um.
+
+.Passos
+. Selecione *ONTAP Data Servers*.
++
+A página lista todos os clusters, com seus respectivos nomes de cluster, endereços IP de gerenciamento de cluster, endereços IP de gerenciamento de nós, VMs de storage, endereços IP de LIFs de dados, protocolo e status.
+
+. Para visualizar a configuração salva de um sistema, selecione o nome do cluster.
+
+
+
+
+[[add-an-aff-a90-for-netapp-novus-ha-pair]]
+== Adicione um AFF A90 para o par de HA NetApp Novus
+
+Adicionar um par de HA expande a capacidade de storage e desempenho do seu cluster Novus. Cada par que você adiciona aparece como sua própria linha na página Storage.
+
+
+NOTE: O Novus Deploy Manager não consegue adicionar um nó ou outro par de HA a um AFF A90 para o cluster Novus da NetApp que já está implantado. *Implantar cluster* cria um sistema separado de dois nós, e *Usar cluster existente* configura o storage em um par que já está em execução. Nenhuma dessas ações adiciona um novo par a esse cluster.
+
+.Passos
+. Selecione *ONTAP Data Servers* e, em seguida, selecione *Deploy Cluster*.
+. Selecione *Entrada manual*.
++
+Se você tiver um arquivo CSV ou JSON preparado com as informações necessárias, poderá, opcionalmente, selecionar *Carregar CSV ou JSON*.
+
+. Selecione o *número de cluster* que deseja adicionar.
++
+Cada cluster pode conter um único par de HA.
+
+. Selecione *Adicionar detalhes* e, em seguida, selecione *Detalhes do cluster*.
+. Certifique-se de que *Use Existing Cluster* não esteja selecionado e, em seguida, insira um nome de cluster.
++
+Cada nome de cluster deve ser único.
+
+. Insira o endereço IP do cluster, a sub-rede de gerenciamento, o gateway de gerenciamento, os domínios DNS e os servidores de nomes.
+. Selecione *Escolher arquivo de licença* para adicionar licenças.
+. Selecione *Detalhes do nó* e, em seguida, insira o endereço IP de gerenciamento do nó e o número de série dos dois nós.
+. Selecione *Credenciais* e, em seguida, insira seu nome de usuário e senha de administrador do ONTAP.
+. Selecione *Detalhes do agregado* e, em seguida, insira o agregado para cada nó e o tipo de RAID.
+. Se você quiser configurar um gerenciador de chaves de criptografia, selecione *Criptografia* e, em seguida, selecione o Onboard Key Manager (OKM) ou um gerenciador de chaves externo (KIMP).
+. Selecione *Tenant* e, em seguida, insira as informações de tenant necessárias.
+. Selecione *Adicionar cluster*.
+. Selecione *Validar rede* e, em seguida, conclua *Revisar e implantar*.
+. Para adicionar outro par de HA, repita esses passos.
+
+
+.Resultado
+Quando a implantação terminar, o par de HA aparecerá como uma nova linha na página Storage, com seu endereço IP de gerenciamento de cluster, endereços IP de gerenciamento de nós e endereços IP de LIF de dados. Se a implantação falhar, o status será *Failed* e a caixa de diálogo de progresso mostrará a etapa que falhou.
+
+
+
+[[remove-an-aff-a90-for-netapp-novus-system-from-novus-deploy-manager]]
+== Remova um AFF A90 para o sistema Novus da NetApp do Novus Deploy Manager
+
+A remoção de um sistema exclui sua linha do Novus Deploy Manager. O sistema em si permanece como está.
+
+
+NOTE: A opção "Excluir" remove a linha apenas do Novus Deploy Manager. Ela não remove o par de HA do cluster Novus.
+
+.Antes de começar
+Confirme se nenhum Novus Data Director está usando o sistema. O Novus Deploy Manager se recusa a excluir um sistema que uma implantação do Novus Data Director ainda usa.
+
+.Passos
+. Abra *ONTAP Data Servers*.
+. Selecione a linha do sistema que você deseja remover.
+. Selecione *Delete*.
+

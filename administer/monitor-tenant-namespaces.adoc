@@ -1,0 +1,98 @@
+---
+sidebar: sidebar 
+permalink: administer/monitor-tenant-namespaces.html 
+keywords: novus, tenant, namespace, ndd-admin, list, monitor, health, performance, update, pause, resume, backup, rotate key, delete 
+summary: Liste os tenants e namespaces do Novus e monitore o uso, a integridade e o desempenho dos namespaces dos tenants com o comando ndd-admin. 
+---
+= Monitorar namespaces de locatários do Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Monitore os namespaces dos tenants do Novus para inventariar os tenants, planejar a capacidade e encontrar a causa do baixo desempenho.
+
+.Sobre esta tarefa
+Um locatário tem um namespace global, portanto um namespace e uma instância de locatário têm um mapeamento um para um.
+
+.Antes de começar
+Você precisa ter acesso à interface de linha de comando do Novus Data Director (NDD).
+
+
+
+[[list-tenants-and-namespaces]]
+== Listar locatários e namespaces
+
+A listagem de tenants e namespaces fornece um inventário dos tenants em sua implantação e onde cada namespace é atendido. Você pode usá-la para inventário, análise de causa raiz e resolução de problemas.
+
+.Passos
+. Liste os locatários, com seus nomes, estados e endereços IP virtuais:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- tenant list
+----
++
+Um estado de `inactive` significa que o daemon do inquilino não está em execução.
+
+. Liste os servidores de dados:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- ds list
+----
+
+
+
+
+[[monitor-tenant-namespace-usage-and-health]]
+== Monitore o uso e a integridade do namespace do locatário
+
+O monitoramento do namespace de um locatário mostra se a instância NDD está íntegra e quanto da sua cota e capacidade o locatário está utilizando. Você pode usá-lo para monitoramento de rotina, planejamento de capacidade e análise da causa raiz.
+
+.Passos
+. Verifique o estado do cabeçote e do cluster:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- status
+----
+. Liste os estados do tenant:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- tenant list
+----
+. Mostre os detalhes do tenant:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- tenant show <tenant-name>
+----
+. Veja métricas em tempo real para o namespace:
++
+[source, cli]
+----
+ndd-admin namespace mds-top --namespace <namespace>
+----
+
+
+
+
+[[monitor-tenant-namespace-performance]]
+== Monitorar o desempenho do namespace do locatário
+
+O monitoramento de desempenho mostra como as operações de metadados, as concessões de layout e a integridade do servidor de dados de um locatário estão se comportando. Você pode usá-lo para identificar se a lentidão de um locatário ou cliente está no NDD, no servidor de dados ou no cliente.
+
+.Passos
+. Veja o desempenho ao vivo do namespace e atualize-o a cada dois segundos:
++
+[source, cli]
+----
+ndd-admin namespace mds-top --namespace <namespace> -- -w 2
+----
+. Analise as operações de metadados, as concessões de layout e a integridade do servidor de dados na saída.
+. Compare os resultados com o desempenho esperado do locatário para determinar se a lentidão está no NDD, no servidor de dados ou no cliente.
+

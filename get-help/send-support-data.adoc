@@ -1,0 +1,107 @@
+---
+sidebar: sidebar 
+permalink: get-help/send-support-data.html 
+keywords: novus, support, autosupport, support bundle, ndd, case, netapp support 
+summary: Envie os dados do AutoSupport e os pacotes de suporte do Novus Data Director para o suporte da NetApp para que a equipe de atendimento ao cliente possa abrir e trabalhar em um caso para o seu sistema Novus. 
+---
+= Envie dados de suporte para o Suporte da NetApp de um sistema Novus
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Envie os dados do AutoSupport e os pacotes de suporte do Novus Data Director (NDD) para o Suporte da NetApp para que o Suporte ao Cliente possa abrir e trabalhar em um caso para o seu sistema Novus.
+
+.Antes de começar
+Você relatou o problema e solicitou que o Suporte ao Cliente abrisse um chamado.
+
+
+
+[[send-an-autosupport-message-from-an-aff-a90-for-netapp-novus-system]]
+== Enviar uma mensagem AutoSupport de um AFF A90 para o sistema NetApp Novus
+
+Uma mensagem AutoSupport envia o pacote de logs de cada nó do sistema AFF A90 para NetApp Novus ao NetApp Support.
+
+.Antes de começar
+* AutoSupport está ativado. Está ativado por padrão.
+* O cluster pode entrar em contato com o suporte da NetApp.
+* Você pode enviar a mensagem do NetApp Console local ou pela linha de comando do ONTAP. Se estiver usando o NetApp Console local, você deverá estar conectado no AFF A90 para o sistema NetApp Novus como administrador do cluster.
+
+
+[role="tabbed-block"]
+====
+.NetApp Console
+--
+Use o NetApp Console local para enviar a mensagem do AutoSupport.
+
+.Passos
+. Selecione *Cluster* > *Configurações*.
+. Ao lado de *AutoSupport*, selecione *Gerar e enviar*.
+. Digite um assunto.
+. Selecione *Enviar*.
+. Confirme se o histórico do AutoSupport mostra o status `sent-successful`.
+
+
+--
+.CLI
+--
+Use a CLI do ONTAP para enviar a mensagem AutoSupport.
+
+.Passos
+. Envie a mensagem:
++
+[source, cli]
+----
+system node autosupport invoke -node * -type all -message "<message-subject>"
+----
+. Confirme se o histórico do AutoSupport mostra o status `sent-successful`:
++
+[source, cli]
+----
+system node autosupport history show -node *
+----
+
+
+--
+====
+.Resultado
+O AutoSupport envia uma mensagem de cada nó, e o histórico mostra o status `sent-successful`. Uma entrega com falha mostra um status diferente. Uma mensagem de teste não é o pacote de log completo.
+
+
+
+[[collect-an-ndd-support-bundle]]
+== Colete um pacote de suporte do NDD
+
+Um pacote de suporte NDD fornece ao NetApp Support os dados de diagnóstico da sua implantação do Novus Data Director. Identifique o pacote com o número do caso para que ele seja associado ao seu caso.
+
+.Passos
+. Reúna o pacote referente ao seu caso:
++
+[source, cli]
+----
+ndd-admin namespace support-bundle --namespace <namespace> --asup --case-number <case-number>
+----
++
+O comando grava o pacote e o marca com o número do caso.
+
+. Opcionalmente, faça o upload do pacote para a NetApp adicionando a `--send` opção ao comando:
++
+[source, cli]
+----
+ndd-admin namespace support-bundle --namespace <namespace> --asup --case-number <N> --send
+----
+. Opcionalmente, colete um pacote geral para um namespace ou para todos os namespaces:
++
+[source, cli]
+----
+ndd-admin namespace support-bundle --namespace <namespace>
+----
++
+Para coletar o pacote para todos os namespaces, use a `--all` opção em vez da `--namespace` opção. Para limitar o pacote a um único host, adicione a `--host <host-address>` opção.
+
+
+
+.Resultado
+O comando grava o pacote. Se você usou as `--asup` e `--case-number` opções, o pacote é marcado com o número do caso. Se você usou a `--send` opção, o pacote é carregado para a NetApp.

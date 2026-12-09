@@ -1,0 +1,168 @@
+---
+sidebar: sidebar 
+permalink: administer/manage-ndd-nodes.html 
+keywords: novus, novus data director, ndd, node, status, view, remove, drain, force-remove, node leave 
+summary: Visualize o status dos nós do Novus Data Director em um cluster Novus e remova um nó permanentemente, após uma falha ou em caso de emergência. 
+---
+= Visualizar e remover nós do Novus Data Director
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Você pode visualizar o status dos nós do Novus Data Director (NDD) para determinar se o cluster está saudável e remover nós que não estejam saudáveis ou que não sejam mais necessários.
+
+.Antes de começar
+Você tem acesso à interface de linha de comando do NDD.
+
+
+
+[[view-ndd-node-status]]
+== Visualizar o status do nó NDD
+
+A visualização do status dos nós NDD mostra quais nós atendem ao tráfego de metadados e se o cluster está saudável. Use essas informações para análise da causa raiz e resolução de problemas.
+
+.Passos
+. Verifique o estado de todos os nós:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- status
+----
+. Opcionalmente, verifique o status de um nó:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> --host <node-address> -- status
+----
+. Liste os locatários:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- tenant list
+----
+. Liste os servidores de dados que o namespace atende:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- ds list
+----
+. Veja as métricas em tempo real, incluindo prontidão e integridade do backend:
++
+[source, cli]
+----
+ndd-admin namespace mds-top --namespace <namespace>
+----
++
+Para atualizar a visualização a cada dois segundos, adicione `-- -w 2` ao comando.
+
+
+
+
+
+[[remove-an-ndd-node]]
+== Remover um nó NDD
+
+A remoção de um nó NDD o retira do cluster Novus. Escolha a variação que corresponde à condição do nó: remoção permanente de um nó saudável, remoção de um nó que comprovadamente não responde ou remoção de emergência.
+
+
+CAUTION: A remoção de um nó é destrutiva. Após uma remoção permanente, `ndd-admin` não há comando para remover o host dos nós restantes.
+
+.Antes de começar
+Confirme se o cluster está íntegro:
+
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+
+
+[[remove-a-healthy-ndd-node-permanently]]
+=== Remover permanentemente um nó NDD saudável
+
+Antes de remover um nó íntegro, você deve transferir as responsabilidades dele de atendimento de metadados para outro nó íntegro, para que o namespace continue sendo atendido.
+
+
+CAUTION: Não é possível transferir as responsabilidades de fornecimento de metadados de um nó NDD que seja proprietário da raiz do namespace. Primeiro, transfira a propriedade da raiz ou planeje uma interrupção.
+
+.Passos
+. Mova as subárvores para fora do nó:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- node drain --drain <node_id>
+----
+. Aguarde até que a migração fique inativa:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- migration progress
+----
+. Confirme que o nó não possui nada:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- subtree owned <mds_id>
+----
+. Remova o nó:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- node leave <mds_id>
+----
+. Verifique se o cluster está íntegro:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- doctor
+----
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> -- cluster status
+----
+
+
+
+
+[[remove-an-unhealthy-ndd-node-that-is-known-to-be-nonresponsive]]
+=== Remova um nó NDD não íntegro que sabidamente não responde
+
+Quando um nó fica não íntegro e perde o heartbeat do serviço de metadados, ele também perde a capacidade de transferir suas responsabilidades de fornecimento de metadados para outro nó. Quando isso acontece, você deve usar outro nó operacional para remover do cluster o nó não íntegro e sem resposta.
+
+.Passos
+. Confirme se um nó operacional ainda responde. Substitua `<operational-host>` pelo endereço do nó operacional antes de executar o comando:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> --host <operational-host> -- cluster status
+----
+. Remova o nó que não responde do nó operacional. Substitua `<mds_id>` pelo ID do nó que não responde:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namespace> --host <operational-host> -- node force-remove <mds_id>
+----
+
+
+
+
+[[remove-an-ndd-node-in-an-emergency]]
+=== Remova um nó NDD em caso de emergência
+
+A melhor prática é transferir as responsabilidades de serviço de metadados de um nó para outro nó operacional antes de remover o nó do cluster. Remova um nó sem antes transferir suas responsabilidades de serviço de metadados somente em caso de emergência.
+
+.Passos
+. Remova o nó de um nó operacional. Substitua `<operational-host>` e `<mds_id>` pelo endereço do nó operacional e pelo ID do nó a ser removido antes de executar o comando:
++
+[source, cli]
+----
+ndd-admin namespace mds-admin --namespace <namesapce> --host <operational-host> -- node force-remove <mds_id>
+----
+

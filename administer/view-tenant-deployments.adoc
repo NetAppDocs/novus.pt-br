@@ -1,0 +1,26 @@
+---
+sidebar: sidebar 
+permalink: administer/view-tenant-deployments.html 
+keywords: QoS, read throughput, write throughput, tenant, Deploy Manager 
+summary: Verifique as implantações de tenants do Novus no Novus Data Director, incluindo tenants, status, topologia e os nós do servidor de dados dedicados a cada tenant. 
+---
+= Veja as implantações de tenants do Novus e seus nós de servidor de dados
+:hardbreaks:
+:allow-uri-read: 
+:icons: font
+:imagesdir: ../media/
+
+
+[role="lead"]
+Visualize cada implantação do Novus Data Director (NDD), seus tenants e o AFF A90 para os nós do Novus da NetApp dedicados a cada tenant, e verifique o status e a topologia da implantação.
+
+.Passos
+. Abra o *Novus Data Director*.
++
+A página lista cada implantação, seus locatários e seu status: na fila, validando, implantando, pronta ou com falha.
+
+. Para ver os detalhes de uma implantação, abra o registro correspondente.
++
+O registro mostra o nome salvo, os IPs, a taxa de transferência e o AFF A90 selecionado para os nós Novus da NetApp. Também mostra a topologia, o estado de saúde do host NDD e o caminho até os nós.
+
+
